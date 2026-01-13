@@ -1,65 +1,215 @@
-import Image from "next/image";
+'use client'
 
-export default function Home() {
+import { useEffect, useState } from 'react'
+import { Header } from '@/components/layout/header'
+import { SignalPanel } from '@/components/layout/signal-panel'
+import { KPICard, KPICardWithChart } from '@/components/ui/kpi-card'
+import { Card, CardHeader, CardTitle, CardContent } from '@/components/ui/card'
+import { Badge } from '@/components/ui/badge'
+import {
+  Table,
+  TableHeader,
+  TableBody,
+  TableRow,
+  TableHead,
+  TableCell
+} from '@/components/ui/table'
+import {
+  formatCurrency,
+  formatPercent,
+  formatProbability,
+  formatCompactNumber
+} from '@/lib/utils'
+import type { AlphaSignal, PredictionEvent, Portfolio } from '@/lib/types'
+
+export default function DashboardPage() {
+  const [signals, setSignals] = useState<AlphaSignal[]>([])
+  const [events, setEvents] = useState<PredictionEvent[]>([])
+  const [portfolio, setPortfolio] = useState<Portfolio | null>(null)
+  const [isLoading, setIsLoading] = useState(true)
+
+  const fetchData = async () => {
+    setIsLoading(true)
+    try {
+      const [signalsRes, eventsRes, portfolioRes] = await Promise.all([
+        fetch('/api/signals'),
+        fetch('/api/markets/predictions'),
+        fetch('/api/portfolio')
+      ])
+      const signalsData = await signalsRes.json()
+      const eventsData = await eventsRes.json()
+      const portfolioData = await portfolioRes.json()
+      setSignals(signalsData.signals || [])
+      setEvents(eventsData.events || [])
+      setPortfolio(portfolioData.portfolio || null)
+    } catch (error) {
+      console.error('Error fetching data:', error)
+    } finally {
+      setIsLoading(false)
+    }
+  }
+
+  useEffect(() => {
+    fetchData()
+    fetch('/api/mappings/seed', { method: 'POST' })
+  }, [])
+
+  const totalAlpha = signals.reduce((sum, s) => sum + Math.abs(s.expectedValue), 0)
+  const avgDelta = signals.length > 0
+    ? signals.reduce((sum, s) => sum + Math.abs(s.delta), 0) / signals.length
+    : 0
+
+  const chartData = [
+    { value: 65 }, { value: 72 }, { value: 68 }, { value: 85 },
+    { value: 78 }, { value: 90 }, { value: 82 }, { value: 95 }
+  ]
+
   return (
-    <div className="flex min-h-screen items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex min-h-screen w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the page.tsx file.
-          </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{" "}
-            center.
-          </p>
+    <div className="min-h-screen pr-80">
+      <Header
+        title="Dashboard"
+        subtitle="Real-time belief arbitrage monitoring"
+        onRefresh={fetchData}
+        isRefreshing={isLoading}
+      />
+
+      <div className="p-8">
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
+          <KPICard
+            title="Portfolio Value"
+            value={formatCurrency(portfolio?.totalValue || 100000)}
+            icon="dollar"
+            trend={portfolio && portfolio.unrealizedPnL > 0 ? 'up' : 'down'}
+            trendValue={portfolio ? formatPercent((portfolio.unrealizedPnL / 100000) * 100) : '+0.00%'}
+          />
+
+          <KPICardWithChart
+            title="Total Alpha"
+            value={'$' + totalAlpha.toFixed(0)}
+            trend="up"
+            trendValue={signals.length + ' signals'}
+            chartData={chartData}
+            chartColor="primary"
+          />
+
+          <KPICard
+            title="Avg Delta"
+            value={formatPercent(avgDelta * 100, 1)}
+            icon="percent"
+            subtitle="Market vs Implied spread"
+          />
+
+          <KPICard
+            title="Active Events"
+            value={events.length.toString()}
+            icon="activity"
+            subtitle="Tracked predictions"
+          />
         </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={16}
-            />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
+
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+          <Card>
+            <CardHeader>
+              <CardTitle>Top Alpha Opportunities</CardTitle>
+            </CardHeader>
+            <CardContent className="p-0">
+              <Table>
+                <TableHeader>
+                  <TableRow>
+                    <TableHead>Event</TableHead>
+                    <TableHead>Market</TableHead>
+                    <TableHead>Implied</TableHead>
+                    <TableHead>Delta</TableHead>
+                  </TableRow>
+                </TableHeader>
+                <TableBody>
+                  {signals.slice(0, 5).map((signal) => (
+                    <TableRow key={signal.id}>
+                      <TableCell>
+                        <div className="max-w-[200px]">
+                          <p className="font-medium truncate">{signal.event.title}</p>
+                          <Badge variant="muted" className="mt-1">
+                            {signal.event.platform}
+                          </Badge>
+                        </div>
+                      </TableCell>
+                      <TableCell className="font-mono">
+                        {formatProbability(signal.marketProb)}
+                      </TableCell>
+                      <TableCell className="font-mono">
+                        {formatProbability(signal.impliedProb)}
+                      </TableCell>
+                      <TableCell>
+                        <span className={signal.delta > 0 ? 'text-[var(--positive)] font-semibold' : 'text-[var(--negative)] font-semibold'}>
+                          {signal.delta > 0 ? '+' : ''}{(signal.delta * 100).toFixed(1)}%
+                        </span>
+                      </TableCell>
+                    </TableRow>
+                  ))}
+                  {signals.length === 0 && (
+                    <TableRow>
+                      <TableCell colSpan={4} className="text-center text-[var(--muted)]">
+                        No signals detected
+                      </TableCell>
+                    </TableRow>
+                  )}
+                </TableBody>
+              </Table>
+            </CardContent>
+          </Card>
+
+          <Card>
+            <CardHeader>
+              <CardTitle>Tracked Predictions</CardTitle>
+            </CardHeader>
+            <CardContent className="p-0">
+              <Table>
+                <TableHeader>
+                  <TableRow>
+                    <TableHead>Event</TableHead>
+                    <TableHead>Probability</TableHead>
+                    <TableHead>Volume</TableHead>
+                  </TableRow>
+                </TableHeader>
+                <TableBody>
+                  {events.slice(0, 5).map((event) => (
+                    <TableRow key={event.id}>
+                      <TableCell>
+                        <div className="max-w-[200px]">
+                          <p className="font-medium truncate">{event.title}</p>
+                          <div className="flex gap-1 mt-1">
+                            <Badge variant="default">{event.platform}</Badge>
+                            {event.category && <Badge variant="muted">{event.category}</Badge>}
+                          </div>
+                        </div>
+                      </TableCell>
+                      <TableCell>
+                        <span className="text-lg font-semibold">{formatProbability(event.probability)}</span>
+                      </TableCell>
+                      <TableCell className="text-[var(--muted)]">
+                        {'$' + formatCompactNumber(event.volume || 0)}
+                      </TableCell>
+                    </TableRow>
+                  ))}
+                  {events.length === 0 && (
+                    <TableRow>
+                      <TableCell colSpan={3} className="text-center text-[var(--muted)]">
+                        No events tracked
+                      </TableCell>
+                    </TableRow>
+                  )}
+                </TableBody>
+              </Table>
+            </CardContent>
+          </Card>
         </div>
-      </main>
+      </div>
+
+      <SignalPanel
+        signals={signals}
+        onSelectSignal={(signal) => console.log('Selected:', signal)}
+        onExecuteSignal={(signal) => console.log('Execute:', signal)}
+      />
     </div>
-  );
+  )
 }

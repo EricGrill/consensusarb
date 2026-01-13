@@ -1,0 +1,94 @@
+// Consensusarb - Probabilistic Alpha
+// Prisma schema for belief arbitrage trading system
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+}
+
+// Event-to-asset mappings (curated rules)
+model Mapping {
+  id           String         @id @default(cuid())
+  eventPattern String         // regex to match event titles
+  category     String?        // 'fed', 'crypto', 'elections'
+  createdAt    DateTime       @default(now())
+  assets       MappingAsset[]
+}
+
+model MappingAsset {
+  id        String  @id @default(cuid())
+  mappingId String
+  mapping   Mapping @relation(fields: [mappingId], references: [id], onDelete: Cascade)
+  ticker    String
+  direction String  // 'positive' or 'negative'
+  weight    Float   @default(1.0)
+}
+
+// Paper portfolio
+model Portfolio {
+  id        String     @id @default(cuid())
+  name      String     @default("Default")
+  cash      Float      @default(100000) // Starting capital
+  createdAt DateTime   @default(now())
+  positions Position[]
+  trades    Trade[]
+}
+
+model Position {
+  id            String    @id @default(cuid())
+  portfolioId   String
+  portfolio     Portfolio @relation(fields: [portfolioId], references: [id], onDelete: Cascade)
+  ticker        String
+  quantity      Float
+  avgEntryPrice Float
+  type          String    // 'asset' or 'prediction'
+  direction     String?   // 'yes'/'no' for predictions
+  platform      String?   // for prediction positions
+  eventId       String?   // for prediction positions
+  openedAt      DateTime  @default(now())
+}
+
+model Trade {
+  id          String    @id @default(cuid())
+  portfolioId String
+  portfolio   Portfolio @relation(fields: [portfolioId], references: [id], onDelete: Cascade)
+  ticker      String
+  side        String    // 'buy' or 'sell'
+  quantity    Float
+  price       Float
+  type        String    // 'asset' or 'prediction'
+  signalId    String?   // which signal triggered
+  executedAt  DateTime  @default(now())
+}
+
+// Signal history (for correlation learning)
+model SignalHistory {
+  id          String    @id @default(cuid())
+  eventId     String
+  eventTitle  String
+  platform    String
+  marketProb  Float
+  impliedProb Float
+  delta       Float
+  outcome     String?   // 'win', 'loss', 'pending'
+  pnl         Float?
+  createdAt   DateTime  @default(now())
+  resolvedAt  DateTime?
+}
+
+// Tracked events (persisted from MCP)
+model TrackedEvent {
+  id             String   @id @default(cuid())
+  externalId     String   @unique // ID from prediction market platform
+  platform       String
+  title          String
+  category       String?
+  probability    Float
+  volume         Float?
+  resolutionDate DateTime?
+  trackedSince   DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+}
