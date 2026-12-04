@@ -26,3 +26,6 @@ Thumbs.db
 
 # Temp
 tmpclaude-*
+
+# TypeScript
+tsconfig.tsbuildinfo

@@ -1,7 +1,8 @@
 // Signal calculation engine
 // Core logic for identifying alpha opportunities
 
-import { prisma } from '../db/prisma'
+import { getPrisma } from '../db/prisma'
+import { hasDatabase } from '../runtime/mode'
 import { predictionMarketsClient } from '../mcp/prediction-markets'
 import { marketDataClient } from '../mcp/market-data'
 import type {
@@ -64,9 +65,19 @@ class SignalEngine {
   }
 
   private async getMappings(): Promise<EventAssetMapping[]> {
-    const dbMappings = await prisma.mapping.findMany({
+    // Without a database (the public preview), use the built-in seed mappings.
+    if (!hasDatabase()) {
+      return seedMappings.map((m, i) => ({ ...m, id: `seed-${i + 1}` }))
+    }
+
+    const dbMappings = await (await getPrisma()).mapping.findMany({
       include: { assets: true }
     })
+
+    // An empty database has not been seeded yet: fall back to the seed mappings.
+    if (dbMappings.length === 0) {
+      return seedMappings.map((m, i) => ({ ...m, id: `seed-${i + 1}` }))
+    }
 
     return dbMappings.map(m => ({
       id: m.id,

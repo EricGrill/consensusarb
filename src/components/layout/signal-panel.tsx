@@ -1,7 +1,7 @@
 'use client'
 
 import { cn } from '@/lib/utils'
-import { formatProbability, formatPercent } from '@/lib/utils'
+import { formatProbability } from '@/lib/utils'
 import { Card } from '../ui/card'
 import { Badge } from '../ui/badge'
 import { Button } from '../ui/button'
@@ -20,7 +20,7 @@ export function SignalPanel({
   onExecuteSignal
 }: SignalPanelProps) {
   return (
-    <aside className="fixed right-0 top-0 z-30 h-screen w-80 bg-white border-l border-[var(--border)] overflow-hidden">
+    <aside className="sticky top-0 hidden h-screen w-80 shrink-0 bg-white border-l border-[var(--border)] overflow-hidden xl:block">
       <div className="flex flex-col h-full">
         {/* Header */}
         <div className="px-4 py-4 border-b border-[var(--border)]">
@@ -45,7 +45,7 @@ export function SignalPanel({
                 key={signal.id}
                 signal={signal}
                 onSelect={() => onSelectSignal?.(signal)}
-                onExecute={() => onExecuteSignal?.(signal)}
+                onExecute={onExecuteSignal ? () => onExecuteSignal(signal) : undefined}
               />
             ))
           )}
@@ -132,30 +132,33 @@ function SignalCard({ signal, onSelect, onExecute }: SignalCardProps) {
           </span>
         </div>
 
-        {/* Actions */}
-        <div className="flex gap-2">
-          <Button
-            variant="primary"
-            size="sm"
-            className="flex-1"
-            onClick={(e) => {
-              e.stopPropagation()
-              onExecute?.()
-            }}
-          >
-            Paper Trade
-          </Button>
-          <Button
-            variant="secondary"
-            size="sm"
-            onClick={(e) => {
-              e.stopPropagation()
-              onSelect?.()
-            }}
-          >
-            <ChevronRight className="h-4 w-4" />
-          </Button>
-        </div>
+        {/* Actions: paper trading only appears where a handler is wired up */}
+        {onExecute && (
+          <div className="flex gap-2">
+            <Button
+              variant="primary"
+              size="sm"
+              className="flex-1"
+              onClick={(e) => {
+                e.stopPropagation()
+                onExecute()
+              }}
+            >
+              Paper Trade
+            </Button>
+            <Button
+              variant="secondary"
+              size="sm"
+              aria-label="Signal details"
+              onClick={(e) => {
+                e.stopPropagation()
+                onSelect?.()
+              }}
+            >
+              <ChevronRight className="h-4 w-4" />
+            </Button>
+          </div>
+        )}
       </div>
     </Card>
   )

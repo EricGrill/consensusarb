@@ -1,7 +1,11 @@
 import { NextResponse } from 'next/server'
+import { writesEnabled, READ_ONLY_MESSAGE } from '@/lib/runtime/mode'
 import { paperTradingEngine } from '@/lib/trading/paper-trading'
 
 export async function POST(request: Request) {
+  if (!writesEnabled()) {
+    return NextResponse.json({ error: READ_ONLY_MESSAGE }, { status: 403 })
+  }
   try {
     const body = await request.json()
     const { portfolioId, ticker, side, quantity, price, type, signalId } = body

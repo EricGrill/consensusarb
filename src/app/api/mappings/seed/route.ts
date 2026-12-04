@@ -1,11 +1,15 @@
 import { NextResponse } from 'next/server'
-import { prisma } from '@/lib/db/prisma'
+import { writesEnabled, READ_ONLY_MESSAGE } from '@/lib/runtime/mode'
+import { getPrisma } from '@/lib/db/prisma'
 import { seedMappings } from '@/lib/signals/engine'
 
 export async function POST() {
+  if (!writesEnabled()) {
+    return NextResponse.json({ error: READ_ONLY_MESSAGE }, { status: 403 })
+  }
   try {
     // Check if mappings already exist
-    const existingCount = await prisma.mapping.count()
+    const existingCount = await (await getPrisma()).mapping.count()
 
     if (existingCount > 0) {
       return NextResponse.json({
@@ -16,7 +20,7 @@ export async function POST() {
 
     // Create seed mappings
     for (const mapping of seedMappings) {
-      await prisma.mapping.create({
+      await (await getPrisma()).mapping.create({
         data: {
           eventPattern: mapping.eventPattern,
           category: mapping.category,

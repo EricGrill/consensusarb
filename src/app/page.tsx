@@ -51,7 +51,6 @@ export default function DashboardPage() {
 
   useEffect(() => {
     fetchData()
-    fetch('/api/mappings/seed', { method: 'POST' })
   }, [])
 
   const totalAlpha = signals.reduce((sum, s) => sum + Math.abs(s.expectedValue), 0)
@@ -59,157 +58,156 @@ export default function DashboardPage() {
     ? signals.reduce((sum, s) => sum + Math.abs(s.delta), 0) / signals.length
     : 0
 
-  const chartData = [
-    { value: 65 }, { value: 72 }, { value: 68 }, { value: 85 },
-    { value: 78 }, { value: 90 }, { value: 82 }, { value: 95 }
-  ]
+  // Expected value of each current signal, largest first.
+  const chartData = signals
+    .map((s) => ({ value: Math.abs(s.expectedValue) }))
+    .slice(0, 8)
 
   return (
-    <div className="min-h-screen pr-80">
-      <Header
-        title="Dashboard"
-        subtitle="Real-time belief arbitrage monitoring"
-        onRefresh={fetchData}
-        isRefreshing={isLoading}
-      />
+    <div className="min-h-screen xl:flex">
+      <div className="min-w-0 flex-1">
+        <Header
+          title="Dashboard"
+          subtitle="Prediction-market odds compared with asset-implied probabilities"
+          onRefresh={fetchData}
+          isRefreshing={isLoading}
+        />
 
-      <div className="p-8">
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
-          <KPICard
-            title="Portfolio Value"
-            value={formatCurrency(portfolio?.totalValue || 100000)}
-            icon="dollar"
-            trend={portfolio && portfolio.unrealizedPnL > 0 ? 'up' : 'down'}
-            trendValue={portfolio ? formatPercent((portfolio.unrealizedPnL / 100000) * 100) : '+0.00%'}
-          />
+        <div className="p-4 md:p-8">
+          <div className="grid grid-cols-1 sm:grid-cols-2 2xl:grid-cols-4 gap-6 mb-8">
+            <KPICard
+              title="Portfolio Value"
+              value={formatCurrency(portfolio?.totalValue || 100000)}
+              icon="dollar"
+              trend={!portfolio || portfolio.unrealizedPnL === 0 ? 'neutral' : portfolio.unrealizedPnL > 0 ? 'up' : 'down'}
+              trendValue={portfolio ? formatPercent((portfolio.unrealizedPnL / 100000) * 100) : '+0.00%'}
+            />
 
-          <KPICardWithChart
-            title="Total Alpha"
-            value={'$' + totalAlpha.toFixed(0)}
-            trend="up"
-            trendValue={signals.length + ' signals'}
-            chartData={chartData}
-            chartColor="primary"
-          />
+            <KPICardWithChart
+              title="Total Alpha"
+              value={'$' + totalAlpha.toFixed(0)}
+              trend="up"
+              trendValue={signals.length + ' signals'}
+              chartData={chartData}
+              chartColor="primary"
+            />
 
-          <KPICard
-            title="Avg Delta"
-            value={formatPercent(avgDelta * 100, 1)}
-            icon="percent"
-            subtitle="Market vs Implied spread"
-          />
+            <KPICard
+              title="Avg Delta"
+              value={formatPercent(avgDelta * 100, 1)}
+              icon="percent"
+              subtitle="Market vs Implied spread"
+            />
 
-          <KPICard
-            title="Active Events"
-            value={events.length.toString()}
-            icon="activity"
-            subtitle="Tracked predictions"
-          />
-        </div>
+            <KPICard
+              title="Active Events"
+              value={events.length.toString()}
+              icon="activity"
+              subtitle="Tracked predictions"
+            />
+          </div>
 
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-          <Card>
-            <CardHeader>
-              <CardTitle>Top Alpha Opportunities</CardTitle>
-            </CardHeader>
-            <CardContent className="p-0">
-              <Table>
-                <TableHeader>
-                  <TableRow>
-                    <TableHead>Event</TableHead>
-                    <TableHead>Market</TableHead>
-                    <TableHead>Implied</TableHead>
-                    <TableHead>Delta</TableHead>
-                  </TableRow>
-                </TableHeader>
-                <TableBody>
-                  {signals.slice(0, 5).map((signal) => (
-                    <TableRow key={signal.id}>
-                      <TableCell>
-                        <div className="max-w-[200px]">
-                          <p className="font-medium truncate">{signal.event.title}</p>
-                          <Badge variant="muted" className="mt-1">
-                            {signal.event.platform}
-                          </Badge>
-                        </div>
-                      </TableCell>
-                      <TableCell className="font-mono">
-                        {formatProbability(signal.marketProb)}
-                      </TableCell>
-                      <TableCell className="font-mono">
-                        {formatProbability(signal.impliedProb)}
-                      </TableCell>
-                      <TableCell>
-                        <span className={signal.delta > 0 ? 'text-[var(--positive)] font-semibold' : 'text-[var(--negative)] font-semibold'}>
-                          {signal.delta > 0 ? '+' : ''}{(signal.delta * 100).toFixed(1)}%
-                        </span>
-                      </TableCell>
-                    </TableRow>
-                  ))}
-                  {signals.length === 0 && (
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+            <Card>
+              <CardHeader>
+                <CardTitle>Top Alpha Opportunities</CardTitle>
+              </CardHeader>
+              <CardContent className="p-0 overflow-x-auto">
+                <Table>
+                  <TableHeader>
                     <TableRow>
-                      <TableCell colSpan={4} className="text-center text-[var(--muted)]">
-                        No signals detected
-                      </TableCell>
+                      <TableHead>Event</TableHead>
+                      <TableHead>Market</TableHead>
+                      <TableHead>Implied</TableHead>
+                      <TableHead>Delta</TableHead>
                     </TableRow>
-                  )}
-                </TableBody>
-              </Table>
-            </CardContent>
-          </Card>
-
-          <Card>
-            <CardHeader>
-              <CardTitle>Tracked Predictions</CardTitle>
-            </CardHeader>
-            <CardContent className="p-0">
-              <Table>
-                <TableHeader>
-                  <TableRow>
-                    <TableHead>Event</TableHead>
-                    <TableHead>Probability</TableHead>
-                    <TableHead>Volume</TableHead>
-                  </TableRow>
-                </TableHeader>
-                <TableBody>
-                  {events.slice(0, 5).map((event) => (
-                    <TableRow key={event.id}>
-                      <TableCell>
-                        <div className="max-w-[200px]">
-                          <p className="font-medium truncate">{event.title}</p>
-                          <div className="flex gap-1 mt-1">
-                            <Badge variant="default">{event.platform}</Badge>
-                            {event.category && <Badge variant="muted">{event.category}</Badge>}
+                  </TableHeader>
+                  <TableBody>
+                    {signals.slice(0, 5).map((signal) => (
+                      <TableRow key={signal.id}>
+                        <TableCell>
+                          <div className="max-w-[200px]">
+                            <p className="font-medium truncate">{signal.event.title}</p>
+                            <Badge variant="muted" className="mt-1">
+                              {signal.event.platform}
+                            </Badge>
                           </div>
-                        </div>
-                      </TableCell>
-                      <TableCell>
-                        <span className="text-lg font-semibold">{formatProbability(event.probability)}</span>
-                      </TableCell>
-                      <TableCell className="text-[var(--muted)]">
-                        {'$' + formatCompactNumber(event.volume || 0)}
-                      </TableCell>
-                    </TableRow>
-                  ))}
-                  {events.length === 0 && (
+                        </TableCell>
+                        <TableCell className="font-mono">
+                          {formatProbability(signal.marketProb)}
+                        </TableCell>
+                        <TableCell className="font-mono">
+                          {formatProbability(signal.impliedProb)}
+                        </TableCell>
+                        <TableCell>
+                          <span className={signal.delta > 0 ? 'text-[var(--positive)] font-semibold' : 'text-[var(--negative)] font-semibold'}>
+                            {signal.delta > 0 ? '+' : ''}{(signal.delta * 100).toFixed(1)}%
+                          </span>
+                        </TableCell>
+                      </TableRow>
+                    ))}
+                    {signals.length === 0 && (
+                      <TableRow>
+                        <TableCell colSpan={4} className="text-center text-[var(--muted)]">
+                          No signals detected
+                        </TableCell>
+                      </TableRow>
+                    )}
+                  </TableBody>
+                </Table>
+              </CardContent>
+            </Card>
+
+            <Card>
+              <CardHeader>
+                <CardTitle>Tracked Predictions</CardTitle>
+              </CardHeader>
+              <CardContent className="p-0 overflow-x-auto">
+                <Table>
+                  <TableHeader>
                     <TableRow>
-                      <TableCell colSpan={3} className="text-center text-[var(--muted)]">
-                        No events tracked
-                      </TableCell>
+                      <TableHead>Event</TableHead>
+                      <TableHead>Probability</TableHead>
+                      <TableHead>Volume</TableHead>
                     </TableRow>
-                  )}
-                </TableBody>
-              </Table>
-            </CardContent>
-          </Card>
+                  </TableHeader>
+                  <TableBody>
+                    {events.slice(0, 5).map((event) => (
+                      <TableRow key={event.id}>
+                        <TableCell>
+                          <div className="max-w-[200px]">
+                            <p className="font-medium truncate">{event.title}</p>
+                            <div className="flex gap-1 mt-1">
+                              <Badge variant="default">{event.platform}</Badge>
+                              {event.category && <Badge variant="muted">{event.category}</Badge>}
+                            </div>
+                          </div>
+                        </TableCell>
+                        <TableCell>
+                          <span className="text-lg font-semibold">{formatProbability(event.probability)}</span>
+                        </TableCell>
+                        <TableCell className="text-[var(--muted)]">
+                          {'$' + formatCompactNumber(event.volume || 0)}
+                        </TableCell>
+                      </TableRow>
+                    ))}
+                    {events.length === 0 && (
+                      <TableRow>
+                        <TableCell colSpan={3} className="text-center text-[var(--muted)]">
+                          No events tracked
+                        </TableCell>
+                      </TableRow>
+                    )}
+                  </TableBody>
+                </Table>
+              </CardContent>
+            </Card>
+          </div>
         </div>
+
       </div>
 
-      <SignalPanel
-        signals={signals}
-        onSelectSignal={(signal) => console.log('Selected:', signal)}
-        onExecuteSignal={(signal) => console.log('Execute:', signal)}
-      />
+      <SignalPanel signals={signals} />
     </div>
   )
 }

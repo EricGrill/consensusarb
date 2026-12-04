@@ -1,6 +1,6 @@
 'use client'
 
-import { Bell, RefreshCw } from 'lucide-react'
+import { RefreshCw } from 'lucide-react'
 import { Button } from '../ui/button'
 
 interface HeaderProps {
@@ -13,8 +13,8 @@ interface HeaderProps {
 export function Header({ title, subtitle, onRefresh, isRefreshing }: HeaderProps) {
   return (
     <header className="gradient-header border-b border-[var(--border)]">
-      <div className="px-8 py-6">
-        <div className="flex items-center justify-between">
+      <div className="px-4 py-6 md:px-8">
+        <div className="flex items-center justify-between gap-4">
           <div>
             <h1 className="text-2xl font-bold text-[var(--foreground)]">{title}</h1>
             {subtitle && (
@@ -36,9 +36,6 @@ export function Header({ title, subtitle, onRefresh, isRefreshing }: HeaderProps
                 Refresh
               </Button>
             )}
-            <Button variant="ghost" size="sm">
-              <Bell className="h-5 w-5" />
-            </Button>
           </div>
         </div>
       </div>
