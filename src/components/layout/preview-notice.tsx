@@ -10,7 +10,7 @@ export function PreviewNotice() {
       <strong>Preview with simulated data.</strong> Prices and probabilities are
       sample values, not live markets. Consensusarb places no orders and this is not
       investment advice.{' '}
-      <Link href="/settings" className="font-medium underline">
+      <Link href="/how-it-works" className="font-medium underline">
         How it works
       </Link>
     </div>

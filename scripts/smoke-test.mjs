@@ -8,7 +8,7 @@ import { spawn } from 'node:child_process'
 import { createServer } from 'node:net'
 import { fileURLToPath } from 'node:url'
 
-const PAGES = ['/', '/events', '/scanner', '/portfolio', '/settings']
+const PAGES = ['/', '/events', '/scanner', '/portfolio', '/how-it-works']
 
 function freePort() {
   return new Promise((resolve, reject) => {
@@ -64,7 +64,7 @@ async function waitForServer() {
 
 async function get(path, init) {
   const res = await fetch(base + path, { redirect: 'manual', ...init })
-  return { status: res.status, text: await res.text() }
+  return { status: res.status, headers: res.headers, text: await res.text() }
 }
 
 try {
@@ -80,6 +80,30 @@ try {
     check(!text.includes('Paper Trade'), `${page} offers no Paper Trade button`)
     for (const m of text.matchAll(/href="(\/[^"#]*)"/g)) links.add(m[1])
   }
+
+  const methodology = await get('/how-it-works')
+  check(
+    methodology.text.includes('<link rel="canonical" href="https://consensusarb.com/how-it-works"/>'),
+    '/how-it-works is self-canonical'
+  )
+  check((methodology.text.match(/<h1\b/g) || []).length === 1, '/how-it-works has one H1')
+  check(
+    methodology.text.includes('"@type":"Article"') && methodology.text.includes('"datePublished":"2026-12-04"'),
+    '/how-it-works has dated Article JSON-LD'
+  )
+  check(methodology.text.includes('Illustrative only:'), 'worked example is labeled illustrative in server HTML')
+  const article = methodology.text.match(/<article[^>]*>([\s\S]*?)<\/article>/)?.[1] || ''
+  const wordCount = article
+    .replace(/<[^>]+>/g, ' ')
+    .replace(/&[a-z#0-9]+;/gi, ' ')
+    .trim()
+    .split(/\s+/)
+    .filter(Boolean).length
+  check(wordCount >= 800 && wordCount <= 1200, `methodology article has 800-1,200 words (${wordCount})`)
+
+  const settings = await get('/settings')
+  check(settings.status === 301 || settings.status === 308, `/settings redirects permanently (got ${settings.status})`)
+  check(settings.headers.get('location') === '/how-it-works', '/settings redirects directly to /how-it-works')
 
   for (const link of [...links].sort()) {
     const { status } = await get(link)
@@ -117,7 +141,12 @@ try {
 
   check((await get('/robots.txt')).status === 200, '/robots.txt -> 200')
   const sitemap = await get('/sitemap.xml')
-  check(sitemap.status === 200 && sitemap.text.includes('https://consensusarb.com/scanner'), '/sitemap.xml lists the pages')
+  check(
+    sitemap.status === 200 &&
+      sitemap.text.includes('https://consensusarb.com/how-it-works') &&
+      !sitemap.text.includes('https://consensusarb.com/settings'),
+    '/sitemap.xml lists /how-it-works and omits /settings'
+  )
   check((await get('/does-not-exist')).status === 404, 'unknown path -> 404')
 } catch (err) {
   failures.push(String(err))

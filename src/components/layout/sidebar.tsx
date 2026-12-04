@@ -6,8 +6,8 @@ import { cn } from '@/lib/utils'
 import { Activity } from 'lucide-react'
 import { navigation } from '@/lib/navigation'
 
-const mainNavigation = navigation.filter((item) => item.href !== '/settings')
-const settingsItem = navigation.find((item) => item.href === '/settings')!
+const mainNavigation = navigation.filter((item) => item.href !== '/how-it-works')
+const methodologyItem = navigation.find((item) => item.href === '/how-it-works')!
 
 function Logo() {
   return (
@@ -40,7 +40,7 @@ export function Sidebar() {
           </nav>
 
           <div className="px-3 py-4 border-t border-white/10">
-            <NavLink item={settingsItem} active={pathname === settingsItem.href} />
+            <NavLink item={methodologyItem} active={pathname === methodologyItem.href} />
           </div>
         </div>
       </aside>

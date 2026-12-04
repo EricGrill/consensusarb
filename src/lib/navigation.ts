@@ -4,7 +4,7 @@ import {
   Radio,
   Target,
   Wallet,
-  Settings
+  BookOpen
 } from 'lucide-react'
 
 export const navigation = [
@@ -12,6 +12,6 @@ export const navigation = [
   { name: 'Events', href: '/events', icon: Radio },
   { name: 'Alpha Scanner', href: '/scanner', icon: Target },
   { name: 'Portfolio', href: '/portfolio', icon: Wallet },
-  { name: 'Settings', href: '/settings', icon: Settings }
+  { name: 'How it works', href: '/how-it-works', icon: BookOpen }
 ]
 
