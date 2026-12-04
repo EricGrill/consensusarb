@@ -3,10 +3,10 @@
 import { useCallback, useEffect, useState } from 'react'
 
 /** Fetches a JSON API route on mount, with a refresh function and error state. */
-export function useApi<T>(url: string) {
-  const [data, setData] = useState<T | null>(null)
+export function useApi<T>(url: string, initialData?: T) {
+  const [data, setData] = useState<T | null>(initialData ?? null)
   const [error, setError] = useState<string | null>(null)
-  const [isLoading, setIsLoading] = useState(true)
+  const [isLoading, setIsLoading] = useState(initialData === undefined)
 
   const load = useCallback(async () => {
     setIsLoading(true)

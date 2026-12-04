@@ -70,6 +70,12 @@ async function get(path, init) {
 try {
   await waitForServer()
 
+  const signals = JSON.parse((await get('/api/signals')).text)
+  check(Array.isArray(signals.signals) && signals.signals.length > 0, 'GET /api/signals returns signals without a database')
+
+  const events = JSON.parse((await get('/api/markets/predictions')).text)
+  check(Array.isArray(events.events) && events.events.length > 0, 'GET /api/markets/predictions returns events')
+
   const links = new Set()
   for (const page of PAGES) {
     const { status, text } = await get(page)
@@ -78,6 +84,20 @@ try {
     check(/<meta name="description" content="[^"]+"/.test(text), `${page} has a meta description`)
     check(text.includes('Preview with simulated data'), `${page} shows the simulated-data notice`)
     check(!text.includes('Paper Trade'), `${page} offers no Paper Trade button`)
+
+    if (['/', '/events', '/scanner'].includes(page)) {
+      const expectedTitle = page === '/scanner' ? signals.signals[0]?.event.title : events.events[0]?.title
+      check(text.includes(expectedTitle), `${page} server-renders a seed event title`)
+      check(text.includes('How it works') && text.includes('href="/settings"'), `${page} server-renders intro text with a How it works link`)
+      check(!text.includes('Loading…') && !text.includes('0 signals'), `${page} server HTML has no loading or zero-signal empty state`)
+
+      const h1 = text.indexOf('<h1')
+      const h2 = text.indexOf('<h2')
+      const h3 = text.indexOf('<h3')
+      check((text.match(/<h1\b/g) || []).length === 1, `${page} has exactly one H1`)
+      check(h1 >= 0 && h2 > h1 && (h3 === -1 || h3 > h2), `${page} places H2 before any H3`)
+    }
+
     for (const m of text.matchAll(/href="(\/[^"#]*)"/g)) links.add(m[1])
   }
 
@@ -85,12 +105,6 @@ try {
     const { status } = await get(link)
     check(status === 200, `internal link ${link} -> 200 (got ${status})`)
   }
-
-  const signals = JSON.parse((await get('/api/signals')).text)
-  check(Array.isArray(signals.signals) && signals.signals.length > 0, 'GET /api/signals returns signals without a database')
-
-  const events = JSON.parse((await get('/api/markets/predictions')).text)
-  check(Array.isArray(events.events) && events.events.length > 0, 'GET /api/markets/predictions returns events')
 
   const portfolio = JSON.parse((await get('/api/portfolio')).text)
   check(portfolio.portfolio?.id === 'preview' && portfolio.portfolio.cash === 100000, 'GET /api/portfolio returns the untouched preview portfolio')

@@ -40,13 +40,14 @@ export function CardHeader({ children, className }: CardHeaderProps) {
 interface CardTitleProps {
   children: ReactNode
   className?: string
+  as?: 'h2' | 'h3'
 }
 
-export function CardTitle({ children, className }: CardTitleProps) {
+export function CardTitle({ children, className, as: Heading = 'h3' }: CardTitleProps) {
   return (
-    <h3 className={cn('text-lg font-semibold text-[var(--foreground)]', className)}>
+    <Heading className={cn('text-lg font-semibold text-[var(--foreground)]', className)}>
       {children}
-    </h3>
+    </Heading>
   )
 }
 
