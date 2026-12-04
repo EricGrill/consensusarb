@@ -9,6 +9,7 @@ export interface PredictionEvent {
   externalId: string
   platform: Platform
   title: string
+  isSample?: boolean
   probability: number // 0-1
   volume?: number
   category?: Category

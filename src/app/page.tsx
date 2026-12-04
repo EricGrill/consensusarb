@@ -128,9 +128,10 @@ export default function DashboardPage() {
                         <TableCell>
                           <div className="max-w-[200px]">
                             <p className="font-medium truncate">{signal.event.title}</p>
-                            <Badge variant="muted" className="mt-1">
-                              {signal.event.platform}
-                            </Badge>
+                            <div className="flex flex-wrap gap-1 mt-1">
+                              {signal.event.isSample && <Badge variant="warning">Sample</Badge>}
+                              <Badge variant="muted">{signal.event.platform}</Badge>
+                            </div>
                           </div>
                         </TableCell>
                         <TableCell className="font-mono">
@@ -177,7 +178,8 @@ export default function DashboardPage() {
                         <TableCell>
                           <div className="max-w-[200px]">
                             <p className="font-medium truncate">{event.title}</p>
-                            <div className="flex gap-1 mt-1">
+                            <div className="flex flex-wrap gap-1 mt-1">
+                              {event.isSample && <Badge variant="warning">Sample</Badge>}
                               <Badge variant="default">{event.platform}</Badge>
                               {event.category && <Badge variant="muted">{event.category}</Badge>}
                             </div>

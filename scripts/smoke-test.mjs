@@ -88,15 +88,30 @@ try {
 
   const signals = JSON.parse((await get('/api/signals')).text)
   check(Array.isArray(signals.signals) && signals.signals.length > 0, 'GET /api/signals returns signals without a database')
+  check(signals.signals.every((signal) => signal.event.isSample === true), 'every preview signal is marked as a sample')
 
   const events = JSON.parse((await get('/api/markets/predictions')).text)
   check(Array.isArray(events.events) && events.events.length > 0, 'GET /api/markets/predictions returns events')
+  check(
+    events.events.every((event) =>
+      event.isSample === true &&
+      event.title.startsWith('Example: ') &&
+      !event.title.includes('2026') &&
+      Date.parse(event.resolutionDate) > Date.now()
+    ),
+    'every preview event is a labeled hypothetical with a future resolution date'
+  )
 
   const portfolio = JSON.parse((await get('/api/portfolio')).text)
   check(portfolio.portfolio?.id === 'preview' && portfolio.portfolio.cash === 100000, 'GET /api/portfolio returns the untouched preview portfolio')
 
   const mappings = JSON.parse((await get('/api/mappings')).text)
   check(Array.isArray(mappings.mappings) && mappings.mappings.length > 0, 'GET /api/mappings returns seed mappings')
+  const bitcoinMapping = mappings.mappings.find((mapping) => mapping.eventPattern.includes('150,000'))
+  check(
+    bitcoinMapping?.assets.some((asset) => asset.ticker === 'BTC-USD'),
+    'the Bitcoin sample maps to BTC-USD'
+  )
 
   const json = { method: 'POST', headers: { 'content-type': 'application/json' } }
   const trade = await get('/api/portfolio/trade', {

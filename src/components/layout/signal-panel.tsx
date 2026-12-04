@@ -76,9 +76,12 @@ function SignalCard({ signal, onSelect, onExecute }: SignalCardProps) {
           <h3 className="text-sm font-medium text-[var(--foreground)] line-clamp-2">
             {signal.event.title}
           </h3>
-          <Badge variant={signal.event.category === 'fed' ? 'default' : 'muted'}>
-            {signal.event.category || 'other'}
-          </Badge>
+          <div className="ml-2 flex shrink-0 gap-1">
+            {signal.event.isSample && <Badge variant="warning">Sample</Badge>}
+            <Badge variant={signal.event.category === 'fed' ? 'default' : 'muted'}>
+              {signal.event.category || 'other'}
+            </Badge>
+          </div>
         </div>
 
         {/* Probabilities */}

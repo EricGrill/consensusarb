@@ -49,9 +49,10 @@ export default function ScannerPage() {
                   <TableRow key={signal.id}>
                     <TableCell>
                       <p className="font-medium">{signal.event.title}</p>
-                      <Badge variant="muted" className="mt-1">
-                        {signal.event.platform}
-                      </Badge>
+                      <div className="flex flex-wrap gap-1 mt-1">
+                        {signal.event.isSample && <Badge variant="warning">Sample</Badge>}
+                        <Badge variant="muted">{signal.event.platform}</Badge>
+                      </div>
                     </TableCell>
                     <TableCell className="font-mono">
                       {formatProbability(signal.marketProb)}

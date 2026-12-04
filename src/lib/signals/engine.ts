@@ -276,7 +276,7 @@ export const seedMappings: Omit<EventAssetMapping, 'id'>[] = [
     ]
   },
   {
-    eventPattern: 'bitcoin.*100k|btc.*100k',
+    eventPattern: 'bitcoin.*(150k|150,000)|btc.*(150k|150,000)',
     category: 'crypto',
     assets: [
       { ticker: 'BTC-USD', direction: 'positive', weight: 2.0 }

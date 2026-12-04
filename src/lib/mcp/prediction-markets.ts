@@ -104,64 +104,74 @@ class PredictionMarketsClient {
 const mockPredictionEvents: PredictionEvent[] = [
   {
     id: '1',
-    externalId: 'fed-cut-july-2026',
+    externalId: 'sample-fed-cut-june-2027',
     platform: 'kalshi',
-    title: 'Fed cuts rates by July 2026',
+    title: 'Example: Fed cuts rates by June 2027',
+    isSample: true,
     probability: 0.32,
     volume: 1250000,
     category: 'fed',
-    trackedSince: new Date('2026-01-01'),
+    resolutionDate: new Date('2027-06-30'),
+    trackedSince: new Date('2026-12-04'),
     updatedAt: new Date()
   },
   {
     id: '2',
-    externalId: 'eth-etf-approval',
+    externalId: 'sample-eth-etf-assets-2027',
     platform: 'polymarket',
-    title: 'Spot ETH ETF approved by Q2 2026',
+    title: 'Example: Spot ETH ETF assets exceed $100B by December 2027',
+    isSample: true,
     probability: 0.71,
     volume: 3400000,
     category: 'crypto',
-    trackedSince: new Date('2026-01-05'),
+    resolutionDate: new Date('2027-12-31'),
+    trackedSince: new Date('2026-12-04'),
     updatedAt: new Date()
   },
   {
     id: '3',
-    externalId: 'btc-100k-2026',
+    externalId: 'sample-btc-150k-2027',
     platform: 'polymarket',
-    title: 'Bitcoin reaches $100k in 2026',
+    title: 'Example: Bitcoin reaches $150,000 by December 2027',
+    isSample: true,
     probability: 0.45,
     volume: 8900000,
     category: 'crypto',
-    trackedSince: new Date('2026-01-01'),
+    resolutionDate: new Date('2027-12-31'),
+    trackedSince: new Date('2026-12-04'),
     updatedAt: new Date()
   },
   {
     id: '4',
-    externalId: 'recession-2026',
+    externalId: 'sample-recession-2027',
     platform: 'metaculus',
-    title: 'US enters recession in 2026',
+    title: 'Example: US enters a recession during 2027',
+    isSample: true,
     probability: 0.18,
     volume: 450000,
     category: 'fed',
-    trackedSince: new Date('2026-01-01'),
+    resolutionDate: new Date('2027-12-31'),
+    trackedSince: new Date('2026-12-04'),
     updatedAt: new Date()
   },
   {
     id: '5',
-    externalId: 'trump-tariffs',
+    externalId: 'sample-china-tariffs-june-2027',
     platform: 'predictit',
-    title: 'New tariffs on China by March 2026',
+    title: 'Example: New tariffs on China take effect by June 2027',
+    isSample: true,
     probability: 0.65,
     volume: 890000,
     category: 'geopolitics',
-    trackedSince: new Date('2026-01-10'),
+    resolutionDate: new Date('2027-06-30'),
+    trackedSince: new Date('2026-12-04'),
     updatedAt: new Date()
   }
 ]
 
 const mockArbitrageOpportunities: ArbitrageOpportunity[] = [
   {
-    eventTitle: 'Fed rate cut by July 2026',
+    eventTitle: 'Example: Fed cuts rates by June 2027',
     platforms: [
       { platform: 'kalshi', probability: 0.32, volume: 1250000 },
       { platform: 'polymarket', probability: 0.28, volume: 980000 },

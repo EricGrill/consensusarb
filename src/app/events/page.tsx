@@ -47,11 +47,10 @@ export default function EventsPage() {
                   <TableRow key={event.id}>
                     <TableCell>
                       <p className="font-medium">{event.title}</p>
-                      {event.category && (
-                        <Badge variant="muted" className="mt-1">
-                          {event.category}
-                        </Badge>
-                      )}
+                      <div className="flex flex-wrap gap-1 mt-1">
+                        {event.isSample && <Badge variant="warning">Sample</Badge>}
+                        {event.category && <Badge variant="muted">{event.category}</Badge>}
+                      </div>
                     </TableCell>
                     <TableCell>
                       <Badge variant="default">{event.platform}</Badge>
