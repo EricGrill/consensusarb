@@ -77,7 +77,15 @@ try {
     check(/<title>[^<]*Consensusarb[^<]*<\/title>/.test(text), `${page} has a Consensusarb <title>`)
     check(/<meta name="description" content="[^"]+"/.test(text), `${page} has a meta description`)
     check(text.includes('Preview with simulated data'), `${page} shows the simulated-data notice`)
+    check(text.includes('href="https://github.com/EricGrill/consensusarb"'), `${page} links to GitHub`)
     check(!text.includes('Paper Trade'), `${page} offers no Paper Trade button`)
+    if (page === '/') {
+      check(
+        text.includes('See where prediction-market odds and asset prices imply different probabilities. Sample data; not investment advice.'),
+        'homepage explains its value proposition'
+      )
+      check(text.includes('How it works'), 'homepage offers a How it works action')
+    }
     for (const m of text.matchAll(/href="(\/[^"#]*)"/g)) links.add(m[1])
   }
 

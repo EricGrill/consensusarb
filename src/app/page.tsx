@@ -1,6 +1,7 @@
 'use client'
 
 import { useEffect, useState } from 'react'
+import Link from 'next/link'
 import { Header } from '@/components/layout/header'
 import { SignalPanel } from '@/components/layout/signal-panel'
 import { KPICard, KPICardWithChart } from '@/components/ui/kpi-card'
@@ -68,10 +69,17 @@ export default function DashboardPage() {
       <div className="min-w-0 flex-1">
         <Header
           title="Dashboard"
-          subtitle="Prediction-market odds compared with asset-implied probabilities"
+          subtitle="See where prediction-market odds and asset prices imply different probabilities. Sample data; not investment advice."
           onRefresh={fetchData}
           isRefreshing={isLoading}
-        />
+        >
+          <Link
+            href="/settings"
+            className="inline-flex items-center justify-center rounded-lg bg-[var(--primary)] px-3 py-1.5 text-sm font-medium text-white shadow-sm transition-colors hover:bg-[var(--primary-hover)] focus:outline-none focus:ring-2 focus:ring-[var(--primary)] focus:ring-offset-2"
+          >
+            How it works
+          </Link>
+        </Header>
 
         <div className="p-4 md:p-8">
           <div className="grid grid-cols-1 sm:grid-cols-2 2xl:grid-cols-4 gap-6 mb-8">

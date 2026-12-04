@@ -4,7 +4,7 @@ Consensusarb compares prediction-market odds with the probabilities implied by t
 prices of related assets, and lists events where the two disagree. The design is in
 [docs/plans/2026-01-13-consensusarb-design.md](docs/plans/2026-01-13-consensusarb-design.md).
 
-**Status:** public preview at <https://consensusarb.com>. Market data is simulated
+**Live demo:** [consensusarb.com](https://consensusarb.com). Market data is simulated
 (`src/lib/mcp/*` returns sample values until the MCP data sources are connected),
 the site is read-only, and nothing places real orders.
 

@@ -1,5 +1,6 @@
 'use client'
 
+import type { ReactNode } from 'react'
 import { RefreshCw } from 'lucide-react'
 import { Button } from '../ui/button'
 
@@ -8,13 +9,14 @@ interface HeaderProps {
   subtitle?: string
   onRefresh?: () => void
   isRefreshing?: boolean
+  children?: ReactNode
 }
 
-export function Header({ title, subtitle, onRefresh, isRefreshing }: HeaderProps) {
+export function Header({ title, subtitle, onRefresh, isRefreshing, children }: HeaderProps) {
   return (
     <header className="gradient-header border-b border-[var(--border)]">
       <div className="px-4 py-6 md:px-8">
-        <div className="flex items-center justify-between gap-4">
+        <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
           <div>
             <h1 className="text-2xl font-bold text-[var(--foreground)]">{title}</h1>
             {subtitle && (
@@ -22,7 +24,8 @@ export function Header({ title, subtitle, onRefresh, isRefreshing }: HeaderProps
             )}
           </div>
 
-          <div className="flex items-center gap-3">
+          <div className="flex flex-wrap items-center gap-3">
+            {children}
             {onRefresh && (
               <Button
                 variant="secondary"

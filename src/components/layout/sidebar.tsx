@@ -3,7 +3,7 @@
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 import { cn } from '@/lib/utils'
-import { Activity } from 'lucide-react'
+import { Activity, Github } from 'lucide-react'
 import { navigation } from '@/lib/navigation'
 
 const mainNavigation = navigation.filter((item) => item.href !== '/settings')
@@ -39,16 +39,34 @@ export function Sidebar() {
             ))}
           </nav>
 
-          <div className="px-3 py-4 border-t border-white/10">
+          <div className="space-y-1 px-3 py-4 border-t border-white/10">
             <NavLink item={settingsItem} active={pathname === settingsItem.href} />
+            <a
+              href="https://github.com/EricGrill/consensusarb"
+              target="_blank"
+              rel="noreferrer"
+              className="flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium text-[var(--sidebar-text)] transition-colors hover:bg-white/5 hover:text-white"
+            >
+              <Github className="h-5 w-5" aria-hidden="true" />
+              View on GitHub
+            </a>
           </div>
         </div>
       </aside>
 
       {/* Mobile top bar */}
       <div className="sticky top-0 z-40 bg-[var(--sidebar)] md:hidden">
-        <div className="flex h-14 items-center px-4">
+        <div className="flex h-14 items-center justify-between gap-4 px-4">
           <Logo />
+          <a
+            href="https://github.com/EricGrill/consensusarb"
+            target="_blank"
+            rel="noreferrer"
+            className="flex shrink-0 items-center gap-2 text-sm font-medium text-[var(--sidebar-text)] transition-colors hover:text-white"
+          >
+            <Github className="h-4 w-4" aria-hidden="true" />
+            View on GitHub
+          </a>
         </div>
         <nav aria-label="Main" className="flex gap-1 overflow-x-auto px-2 pb-2">
           {navigation.map((item) => (
