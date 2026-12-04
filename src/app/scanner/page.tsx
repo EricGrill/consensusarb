@@ -31,7 +31,68 @@ export default function ScannerPage() {
         isRefreshing={isLoading}
       />
       <div className="p-4 md:p-8">
-        <Card>
+        <div className="space-y-4 md:hidden">
+          {signals.map((signal) => (
+            <Card key={signal.id} hover={false}>
+              <CardContent className="p-4">
+                <h2 className="font-medium">{signal.event.title}</h2>
+                <Badge variant="muted" className="mt-2">
+                  {signal.event.platform}
+                </Badge>
+                <dl className="mt-4 grid grid-cols-2 gap-x-4 gap-y-3 text-sm">
+                  <div>
+                    <dt className="text-xs font-semibold uppercase tracking-wider text-[var(--muted)]">
+                      Market
+                    </dt>
+                    <dd className="mt-1 font-mono">{formatProbability(signal.marketProb)}</dd>
+                  </div>
+                  <div>
+                    <dt className="text-xs font-semibold uppercase tracking-wider text-[var(--muted)]">
+                      Implied
+                    </dt>
+                    <dd className="mt-1 font-mono">{formatProbability(signal.impliedProb)}</dd>
+                  </div>
+                  <div>
+                    <dt className="text-xs font-semibold uppercase tracking-wider text-[var(--muted)]">
+                      Delta
+                    </dt>
+                    <dd
+                      className={
+                        signal.delta > 0
+                          ? 'mt-1 font-semibold text-[var(--positive)]'
+                          : 'mt-1 font-semibold text-[var(--negative)]'
+                      }
+                    >
+                      {signal.delta > 0 ? '+' : ''}
+                      {(signal.delta * 100).toFixed(1)}%
+                    </dd>
+                  </div>
+                  <div>
+                    <dt className="text-xs font-semibold uppercase tracking-wider text-[var(--muted)]">
+                      Confidence
+                    </dt>
+                    <dd className="mt-1 font-mono">{formatProbability(signal.confidence)}</dd>
+                  </div>
+                  <div className="col-span-2">
+                    <dt className="text-xs font-semibold uppercase tracking-wider text-[var(--muted)]">
+                      Model idea
+                    </dt>
+                    <dd className="mt-1 text-[var(--muted)]">{formatModelIdea(signal)}</dd>
+                  </div>
+                </dl>
+              </CardContent>
+            </Card>
+          ))}
+          {signals.length === 0 && (
+            <Card hover={false}>
+              <CardContent className="text-center text-sm text-[var(--muted)]">
+                {isLoading ? 'Loading…' : error ? `Could not load data: ${error}` : 'No signals detected'}
+              </CardContent>
+            </Card>
+          )}
+        </div>
+
+        <Card className="hidden md:block">
           <CardContent className="p-0 overflow-x-auto">
             <Table>
               <TableHeader>
@@ -75,9 +136,7 @@ export default function ScannerPage() {
                       {formatProbability(signal.confidence)}
                     </TableCell>
                     <TableCell className="text-sm text-[var(--muted)]">
-                      {signal.recommendedTrade.assetSide.side === 'long' ? 'Long' : 'Short'}{' '}
-                      {signal.recommendedTrade.assetSide.ticker}, hedge{' '}
-                      {signal.recommendedTrade.predictionSide.direction.toUpperCase()}
+                      {formatModelIdea(signal)}
                     </TableCell>
                   </TableRow>
                 ))}
@@ -100,4 +159,10 @@ export default function ScannerPage() {
       </div>
     </div>
   )
+}
+
+function formatModelIdea(signal: AlphaSignal) {
+  const { assetSide, predictionSide } = signal.recommendedTrade
+  const side = assetSide.side === 'long' ? 'Long' : 'Short'
+  return `${side} ${assetSide.ticker}, hedge ${predictionSide.direction.toUpperCase()}`
 }

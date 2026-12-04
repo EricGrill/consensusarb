@@ -68,7 +68,10 @@ export default function SettingsPage() {
             </p>
             <p>
               The source code is public:{' '}
-              <a href={SOURCE_URL} className="font-medium text-[var(--primary)] underline">
+              <a
+                href={SOURCE_URL}
+                className="inline-flex min-h-11 items-center font-medium text-[var(--primary)] underline"
+              >
                 github.com/EricGrill/consensusarb
               </a>
               .

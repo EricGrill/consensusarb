@@ -50,14 +50,14 @@ export function Sidebar() {
         <div className="flex h-14 items-center px-4">
           <Logo />
         </div>
-        <nav aria-label="Main" className="flex gap-1 overflow-x-auto px-2 pb-2">
+        <nav aria-label="Main" className="flex flex-wrap gap-1 px-2 pb-2">
           {navigation.map((item) => (
             <Link
               key={item.href}
               href={item.href}
               aria-current={pathname === item.href ? 'page' : undefined}
               className={cn(
-                'whitespace-nowrap rounded-md px-3 py-1.5 text-sm font-medium',
+                'inline-flex min-h-11 items-center whitespace-nowrap rounded-md px-3 py-2 text-sm font-medium',
                 pathname === item.href
                   ? 'bg-[var(--primary)] text-white'
                   : 'text-[var(--sidebar-text)] hover:bg-white/5 hover:text-white'
