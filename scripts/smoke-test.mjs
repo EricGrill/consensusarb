@@ -8,7 +8,34 @@ import { spawn } from 'node:child_process'
 import { createServer } from 'node:net'
 import { fileURLToPath } from 'node:url'
 
-const PAGES = ['/', '/events', '/scanner', '/portfolio', '/settings']
+const PAGE_METADATA = {
+  '/': {
+    title: 'Prediction Market Odds vs Asset-Implied Probability | Consensusarb',
+    url: 'https://consensusarb.com'
+  },
+  '/events': {
+    title: 'Events | Consensusarb',
+    url: 'https://consensusarb.com/events'
+  },
+  '/scanner': {
+    title: 'Alpha Scanner | Consensusarb',
+    url: 'https://consensusarb.com/scanner'
+  },
+  '/portfolio': {
+    title: 'Portfolio | Consensusarb',
+    url: 'https://consensusarb.com/portfolio'
+  },
+  '/settings': {
+    title: 'Settings | Consensusarb',
+    url: 'https://consensusarb.com/settings'
+  }
+}
+const PAGES = Object.keys(PAGE_METADATA)
+
+function metaContent(html, attribute, name) {
+  const tag = (html.match(/<meta\b[^>]*>/g) || []).find((tag) => tag.includes(`${attribute}="${name}"`))
+  return tag?.match(/\bcontent="([^"]*)"/)?.[1]
+}
 
 function freePort() {
   return new Promise((resolve, reject) => {
@@ -74,11 +101,47 @@ try {
   for (const page of PAGES) {
     const { status, text } = await get(page)
     check(status === 200, `GET ${page} -> 200 (got ${status})`)
-    check(/<title>[^<]*Consensusarb[^<]*<\/title>/.test(text), `${page} has a Consensusarb <title>`)
+    const expected = PAGE_METADATA[page]
+    check(text.includes(`<title>${expected.title}</title>`), `${page} has the expected <title>`)
     check(/<meta name="description" content="[^"]+"/.test(text), `${page} has a meta description`)
+    check(metaContent(text, 'property', 'og:title') === expected.title, `${page} has its own og:title`)
+    check(metaContent(text, 'property', 'og:url') === expected.url, `${page} has its own og:url`)
+    check(metaContent(text, 'property', 'og:image')?.startsWith('https://consensusarb.com/opengraph-image.png'), `${page} has the social image`)
+    check(metaContent(text, 'name', 'twitter:card') === 'summary_large_image', `${page} uses a large Twitter card`)
     check(text.includes('Preview with simulated data'), `${page} shows the simulated-data notice`)
     check(!text.includes('Paper Trade'), `${page} offers no Paper Trade button`)
     for (const m of text.matchAll(/href="(\/[^"#]*)"/g)) links.add(m[1])
+  }
+
+  const home = (await get('/')).text
+  check(home.includes('<h1 class="text-2xl font-bold text-[var(--foreground)]">Where prediction markets and asset prices disagree</h1>'), 'homepage has the search-focused H1')
+  check(home.includes('>Dashboard</p>'), 'Dashboard remains a visual label, not the H1')
+  const jsonLdMatch = home.match(/<script type="application\/ld\+json">([^<]+)<\/script>/)
+  const jsonLd = jsonLdMatch ? JSON.parse(jsonLdMatch[1]) : {}
+  const website = jsonLd['@graph']?.find((item) => item['@type'] === 'WebSite')
+  const organization = jsonLd['@graph']?.find((item) => item['@type'] === 'Organization')
+  check(website?.name === 'Consensusarb' && website?.url === 'https://consensusarb.com', 'homepage JSON-LD includes WebSite')
+  check(
+    organization?.name === 'Consensusarb' &&
+      organization?.url === 'https://consensusarb.com' &&
+      organization?.logo === 'https://consensusarb.com/icon.png' &&
+      organization?.sameAs?.includes('https://github.com/EricGrill/consensusarb'),
+    'homepage JSON-LD includes Organization with logo and GitHub sameAs'
+  )
+
+  for (const [path, width, height] of [
+    ['/opengraph-image.png', 1200, 630],
+    ['/icon.png', 512, 512],
+    ['/apple-icon.png', 180, 180]
+  ]) {
+    const res = await fetch(base + path)
+    const bytes = Buffer.from(await res.arrayBuffer())
+    const png = bytes.subarray(1, 4).toString() === 'PNG'
+    check(
+      res.status === 200 && res.headers.get('content-type') === 'image/png' && png &&
+        bytes.readUInt32BE(16) === width && bytes.readUInt32BE(20) === height,
+      `${path} is a ${width}x${height} PNG`
+    )
   }
 
   for (const link of [...links].sort()) {

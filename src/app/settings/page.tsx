@@ -1,14 +1,14 @@
-import type { Metadata } from 'next'
 import { Header } from '@/components/layout/header'
+import { createPageMetadata } from '@/lib/metadata'
 import { Card, CardHeader, CardTitle, CardContent } from '@/components/ui/card'
 import { writesEnabled } from '@/lib/runtime/mode'
 
-export const metadata: Metadata = {
+export const metadata = createPageMetadata({
   title: 'Settings',
   description:
     'How the Consensusarb preview works: data sources, signal thresholds, and what it does not do.',
-  alternates: { canonical: '/settings' }
-}
+  path: '/settings'
+})
 
 const SOURCE_URL = 'https://github.com/EricGrill/consensusarb'
 

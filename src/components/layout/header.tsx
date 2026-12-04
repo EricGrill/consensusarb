@@ -5,17 +5,21 @@ import { Button } from '../ui/button'
 
 interface HeaderProps {
   title: string
+  label?: string
   subtitle?: string
   onRefresh?: () => void
   isRefreshing?: boolean
 }
 
-export function Header({ title, subtitle, onRefresh, isRefreshing }: HeaderProps) {
+export function Header({ title, label, subtitle, onRefresh, isRefreshing }: HeaderProps) {
   return (
     <header className="gradient-header border-b border-[var(--border)]">
       <div className="px-4 py-6 md:px-8">
         <div className="flex items-center justify-between gap-4">
           <div>
+            {label && (
+              <p className="mb-1 text-xs font-semibold uppercase tracking-wide text-[var(--muted)]">{label}</p>
+            )}
             <h1 className="text-2xl font-bold text-[var(--foreground)]">{title}</h1>
             {subtitle && (
               <p className="mt-1 text-sm text-[var(--muted)]">{subtitle}</p>

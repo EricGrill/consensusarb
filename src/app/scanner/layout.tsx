@@ -1,10 +1,10 @@
-import type { Metadata } from 'next'
+import { createPageMetadata } from '@/lib/metadata'
 
-export const metadata: Metadata = {
+export const metadata = createPageMetadata({
   title: 'Alpha Scanner',
   description: 'Gaps between prediction-market odds and asset-implied probabilities (simulated data).',
-  alternates: { canonical: '/scanner' }
-}
+  path: '/scanner'
+})
 
 export default function Layout({ children }: { children: React.ReactNode }) {
   return children

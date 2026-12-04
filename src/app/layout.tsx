@@ -3,6 +3,12 @@ import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
 import { Sidebar } from "@/components/layout/sidebar";
 import { PreviewNotice } from "@/components/layout/preview-notice";
+import {
+  createPageMetadata,
+  homeTitle,
+  siteDescription,
+  siteUrl,
+} from "@/lib/metadata";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -14,29 +20,19 @@ const geistMono = Geist_Mono({
   subsets: ["latin"],
 });
 
-const description =
-  "Consensusarb compares prediction-market odds with the probabilities implied by related asset prices. Public preview with simulated data; no trading.";
+const homeMetadata = createPageMetadata({
+  title: homeTitle,
+  description: siteDescription,
+  path: "/",
+});
 
 export const metadata: Metadata = {
-  metadataBase: new URL("https://consensusarb.com"),
+  ...homeMetadata,
+  metadataBase: new URL(siteUrl),
   title: {
-    default: "Consensusarb | Belief Arbitrage Engine",
+    default: homeTitle,
     template: "%s | Consensusarb",
   },
-  description,
-  openGraph: {
-    title: "Consensusarb | Belief Arbitrage Engine",
-    description,
-    url: "https://consensusarb.com",
-    siteName: "Consensusarb",
-    type: "website",
-  },
-  twitter: {
-    card: "summary",
-    title: "Consensusarb | Belief Arbitrage Engine",
-    description,
-  },
-  alternates: { canonical: "/" },
 };
 
 export const viewport: Viewport = {
