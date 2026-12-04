@@ -6,6 +6,7 @@
 // local server it starts; nothing here calls production or external services.
 import { spawn } from 'node:child_process'
 import { createServer } from 'node:net'
+import { fileURLToPath } from 'node:url'
 
 const PAGES = ['/', '/events', '/scanner', '/portfolio', '/settings']
 
@@ -27,9 +28,13 @@ const env = { ...process.env, NODE_ENV: 'production', PORT: String(port) }
 delete env.DATABASE_URL
 delete env.CONSENSUSARB_ENABLE_WRITES
 
-const server = spawn('npx', ['next', 'start', '-p', String(port), '-H', '127.0.0.1'], {
+// Run Next's CLI directly (not through npx) in its own process group, so the
+// whole server can be stopped when the checks finish.
+const nextBin = fileURLToPath(new URL('../node_modules/next/dist/bin/next', import.meta.url))
+const server = spawn(process.execPath, [nextBin, 'start', '-p', String(port), '-H', '127.0.0.1'], {
   env,
-  stdio: ['ignore', 'pipe', 'pipe']
+  stdio: ['ignore', 'pipe', 'pipe'],
+  detached: true
 })
 let serverLog = ''
 server.stdout.on('data', (d) => (serverLog += d))
@@ -118,11 +123,13 @@ try {
   failures.push(String(err))
   console.error(err)
 } finally {
-  server.kill('SIGTERM')
+  try {
+    process.kill(-server.pid, 'SIGTERM')
+  } catch {
+    server.kill('SIGTERM')
+  }
 }
 
 console.log(`\n${passed} passed, ${failures.length} failed`)
-if (failures.length) {
-  console.log(serverLog.slice(-4000))
-  process.exit(1)
-}
+if (failures.length) console.log(serverLog.slice(-4000))
+process.exit(failures.length ? 1 : 0)
