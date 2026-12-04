@@ -112,7 +112,7 @@ export default function HowItWorksPage() {
                 demonstrate the arithmetic. They are not a dated market observation.
               </p>
               <p>
-                Suppose a prediction market prices a Fed rate cut at 70 percent. The Fed-cut
+                Suppose a prediction market prices a Fed rate cut at 72 percent. The Fed-cut
                 mapping treats the long-duration bond ETF TLT as a positive asset because
                 falling rates can raise existing bond prices. Suppose TLT is up 1.00 percent
                 and, to isolate the calculation, it is the only available mapped quote.
@@ -123,11 +123,11 @@ export default function HowItWorksPage() {
                 <li>
                   Calculate the proxy: P_asset = 0.50 + 5 x 0.01 = 0.55, or 55 percent.
                 </li>
-                <li>Calculate the gap: delta = 0.70 - 0.55 = 0.15.</li>
+                <li>Calculate the gap: delta = 0.72 - 0.55 = 0.17.</li>
               </ol>
               <p>
-                The absolute gap is exactly 15 points, so this example passes the signal
-                threshold. The output says that the prediction-market price is higher than
+                The absolute gap is 17 points, so this example passes the signal threshold.
+                The output says that the prediction-market price is higher than
                 this simplified asset proxy. It does not say to buy either instrument, and
                 it does not calculate a hedge ratio or a guaranteed payoff.
               </p>
