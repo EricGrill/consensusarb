@@ -25,9 +25,17 @@ way to release.
 
 ## DNS
 
-Namecheap BasicDNS. The apex `A` record points at Vercel (`76.76.21.21`) and `www`
-is a `CNAME` to `cname.vercel-dns.com`. Email forwarding (Namecheap `eforward` MX
-records and the SPF `TXT` record) must stay as it is.
+Namecheap BasicDNS, with Vercel's recommended records for this project:
+
+| Host | Type | Value |
+|---|---|---|
+| `@` | A | `216.150.1.1` |
+| `@` | A | `216.150.16.1` |
+| `www` | CNAME | `10ac0d2b3ac9f121.vercel-dns-016.com.` |
+
+Keep the domain's mail setting on Namecheap email forwarding (`EmailType=FWD`), which
+publishes the `eforward` MX records and the SPF `TXT` record. When editing hosts with
+the Namecheap API, always pass `EmailType=FWD`: `setHosts` replaces every record.
 
 ## Rollback
 
