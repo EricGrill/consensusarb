@@ -116,8 +116,17 @@ try {
   check(typeof version.commit === 'string' && version.commit.length > 0, `/version.json names a commit (${version.commit})`)
 
   check((await get('/robots.txt')).status === 200, '/robots.txt -> 200')
+  const portfolioPage = await get('/portfolio')
+  check(/<meta name="robots" content="[^"]*noindex[^"]*"/.test(portfolioPage.text), '/portfolio has a noindex robots meta tag')
+
   const sitemap = await get('/sitemap.xml')
   check(sitemap.status === 200 && sitemap.text.includes('https://consensusarb.com/scanner'), '/sitemap.xml lists the pages')
+  check(!sitemap.text.includes('<loc>https://consensusarb.com/portfolio</loc>'), '/sitemap.xml omits /portfolio')
+  const sitemapEntries = [...sitemap.text.matchAll(/<url>([\s\S]*?)<\/url>/g)]
+  check(
+    sitemapEntries.length > 0 && sitemapEntries.every(([, entry]) => /<lastmod>[^<]+<\/lastmod>/.test(entry)),
+    '/sitemap.xml gives every URL a lastmod'
+  )
   check((await get('/does-not-exist')).status === 404, 'unknown path -> 404')
 } catch (err) {
   failures.push(String(err))

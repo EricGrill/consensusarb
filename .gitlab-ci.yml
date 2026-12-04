@@ -59,6 +59,7 @@ vercel-production:
     - >-
       npx --yes vercel@68.0.0 deploy --prod --yes --token "$VERCEL_TOKEN"
       --build-env CI_COMMIT_SHA="$CI_COMMIT_SHA"
+      --build-env CI_COMMIT_TIMESTAMP="$CI_COMMIT_TIMESTAMP"
       --meta source=gitlab --meta gitlabProjectId="$CI_PROJECT_ID" --meta gitlabCommitSha="$CI_COMMIT_SHA"
       > deployment-url.txt
     - cat deployment-url.txt
