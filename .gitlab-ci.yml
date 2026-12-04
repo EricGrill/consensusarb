@@ -1,0 +1,101 @@
+workflow:
+  rules:
+    - if: '$CI_PIPELINE_SOURCE == "merge_request_event"'
+    - if: '$CI_COMMIT_BRANCH && $CI_OPEN_MERGE_REQUESTS && $CI_PIPELINE_SOURCE == "push"'
+      when: never
+    - if: '$CI_PIPELINE_SOURCE == "push" && $CI_COMMIT_BRANCH'
+    - if: '$CI_PIPELINE_SOURCE == "web" && $CI_COMMIT_BRANCH'
+    - when: never
+
+# Merge requests and branches run `verify` only. A push to protected `master` is a
+# release (docs/rollout.md). Each stage runs only if the one before it passed:
+#   deploy  - Vercel production deploy of this exact commit (Vercel builds it, with
+#             CI_COMMIT_SHA so /version.json names the commit it serves).
+#   check   - https://consensusarb.com must serve this commit over HTTPS, and www
+#             must redirect to it; otherwise the pipeline fails.
+#   release - records the verified release in Linear ("consensusarb.com production").
+stages: [verify, deploy, check, release]
+variables:
+  NEXT_TELEMETRY_DISABLED: '1'
+  SITE_URL: https://consensusarb.com
+
+.release:
+  rules:
+    - if: '$CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH && $CI_COMMIT_REF_PROTECTED == "true" && ($CI_PIPELINE_SOURCE == "push" || $CI_PIPELINE_SOURCE == "web")'
+  image: node:24
+  interruptible: false
+
+verify:
+  image: node:24
+  stage: verify
+  interruptible: true
+  script:
+    - npm ci --no-audit --no-fund
+    - npm run lint
+    - npm run typecheck
+    - npm run build
+    - npm test
+  cache:
+    key:
+      files: [package-lock.json]
+    paths: [.npm/]
+  before_script:
+    - npm config set cache "$CI_PROJECT_DIR/.npm"
+
+vercel-production:
+  extends: .release
+  stage: deploy
+  resource_group: consensusarb-production
+  environment:
+    name: production
+    url: https://consensusarb.com
+  timeout: 20 minutes
+  script:
+    - test -n "${VERCEL_TOKEN:-}" || { echo "VERCEL_TOKEN is not set (protected, masked CI/CD variable)" >&2; exit 1; }
+    - test -n "${VERCEL_ORG_ID:-}" -a -n "${VERCEL_PROJECT_ID:-}" || { echo "VERCEL_ORG_ID / VERCEL_PROJECT_ID are not set" >&2; exit 1; }
+    # Only release the commit that is still the head of master.
+    - git fetch --quiet origin "$CI_DEFAULT_BRANCH"
+    - test "$(git rev-parse FETCH_HEAD)" = "$CI_COMMIT_SHA" || { echo "$CI_DEFAULT_BRANCH moved past $CI_COMMIT_SHA; not deploying" >&2; exit 1; }
+    - >-
+      npx --yes vercel@68.0.0 deploy --prod --yes --token "$VERCEL_TOKEN"
+      --build-env CI_COMMIT_SHA="$CI_COMMIT_SHA"
+      --meta source=gitlab --meta gitlabProjectId="$CI_PROJECT_ID" --meta gitlabCommitSha="$CI_COMMIT_SHA"
+      > deployment-url.txt
+    - cat deployment-url.txt
+    - grep -Eq '^https://[a-z0-9-]+[.]vercel[.]app$' deployment-url.txt
+  artifacts:
+    paths: [deployment-url.txt]
+    expire_in: 90 days
+
+verify-production:
+  extends: .release
+  stage: check
+  timeout: 30 minutes
+  variables:
+    VERIFY_TIMEOUT: '1200'
+  script:
+    - sh scripts/verify-production.sh "$CI_COMMIT_SHA"
+
+linear-release:
+  extends: .release
+  stage: release
+  timeout: 10 minutes
+  variables:
+    GIT_DEPTH: '0' # linear-release scans the commits since the last release
+    LINEAR_RELEASE_VERSION: v0.18.1
+    LINEAR_RELEASE_SHA256: 627446ddbeaf6223450a237dd54ccc1a4369c1430c258e8d22c92695b1d1c499
+  script:
+    - |
+      if [ -z "${LINEAR_ACCESS_KEY:-}" ]; then
+        echo "LINEAR_ACCESS_KEY is not set: add the 'consensusarb.com production' pipeline access key as a masked, protected CI/CD variable, then retry this job (docs/rollout.md)." >&2
+        exit 1
+      fi
+    - curl -fsSL "https://github.com/linear/linear-release/releases/download/${LINEAR_RELEASE_VERSION}/linear-release-linux-x64" -o /tmp/linear-release
+    - echo "${LINEAR_RELEASE_SHA256}  /tmp/linear-release" | sha256sum -c -
+    - chmod +x /tmp/linear-release
+    - >-
+      /tmp/linear-release sync
+      --name="consensusarb.com production ${CI_COMMIT_SHA:0:12}"
+      --release-version="$CI_COMMIT_SHA"
+      --link="GitLab pipeline=$CI_PIPELINE_URL"
+      --link="Site=$SITE_URL"

@@ -1,36 +1,52 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Consensusarb
 
-## Getting Started
+Consensusarb compares prediction-market odds with the probabilities implied by the
+prices of related assets, and lists events where the two disagree. The design is in
+[docs/plans/2026-01-13-consensusarb-design.md](docs/plans/2026-01-13-consensusarb-design.md).
 
-First, run the development server:
+**Status:** public preview at <https://consensusarb.com>. Market data is simulated
+(`src/lib/mcp/*` returns sample values until the MCP data sources are connected),
+the site is read-only, and nothing places real orders.
+
+## Modes
+
+| | Public preview (default in production) | Local paper trading |
+|---|---|---|
+| Market data | Simulated sample values | Simulated sample values |
+| Database | None | libSQL/SQLite via `DATABASE_URL` |
+| Event→asset mappings | Built-in seed mappings | Database (seed with `POST /api/mappings/seed`) |
+| Paper trades, mapping edits | Refused with HTTP 403 | Enabled with `CONSENSUSARB_ENABLE_WRITES=true` |
+
+## Local development
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+npm ci
+npm run dev                      # http://localhost:3000, read-only unless writes are enabled
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Paper trading locally:
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+```bash
+export DATABASE_URL=file:./prisma/dev.db
+npx prisma migrate deploy
+CONSENSUSARB_ENABLE_WRITES=true npm run dev
+```
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+## Checks
 
-## Learn More
+```bash
+npm run lint
+npm run typecheck
+npm run build
+npm test        # starts the production build locally and checks pages, links, API and read-only mode
+```
 
-To learn more about Next.js, take a look at the following resources:
+`npm test` only talks to the local server it starts.
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## Source and releases
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+- Source of truth: GitLab `eric/consensusarb` (default branch `master`, protected).
+  GitHub `EricGrill/consensusarb` is a one-way copy of GitLab.
+- GitLab CI runs the checks on every branch and merge request. A push to `master`
+  deploys to Vercel, verifies that https://consensusarb.com serves that commit, and
+  records the release in Linear. See [docs/rollout.md](docs/rollout.md).

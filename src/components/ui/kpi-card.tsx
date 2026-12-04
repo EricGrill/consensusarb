@@ -2,7 +2,6 @@
 
 import { cn } from '@/lib/utils'
 import { Card } from './card'
-import type { ReactNode } from 'react'
 import {
   TrendingUp,
   TrendingDown,
@@ -133,7 +132,8 @@ export function KPICardWithChart({
                   className="flex-1 rounded-t-sm transition-all"
                   style={{
                     height: `${height}%`,
-                    background: `linear-gradient(to top, ${color}, ${color}88)`
+                    background: color,
+                    opacity: 0.85
                   }}
                 />
               )

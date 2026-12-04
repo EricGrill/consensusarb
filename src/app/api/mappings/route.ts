@@ -1,9 +1,17 @@
 import { NextResponse } from 'next/server'
-import { prisma } from '@/lib/db/prisma'
+import { hasDatabase, writesEnabled, READ_ONLY_MESSAGE } from '@/lib/runtime/mode'
+import { seedMappings } from '@/lib/signals/engine'
+import { getPrisma } from '@/lib/db/prisma'
 
 export async function GET() {
+  if (!hasDatabase()) {
+    return NextResponse.json({
+      mappings: seedMappings.map((m, i) => ({ ...m, id: `seed-${i + 1}` }))
+    })
+  }
+
   try {
-    const mappings = await prisma.mapping.findMany({
+    const mappings = await (await getPrisma()).mapping.findMany({
       include: { assets: true }
     })
 
@@ -18,6 +26,9 @@ export async function GET() {
 }
 
 export async function POST(request: Request) {
+  if (!writesEnabled()) {
+    return NextResponse.json({ error: READ_ONLY_MESSAGE }, { status: 403 })
+  }
   try {
     const body = await request.json()
     const { eventPattern, category, assets } = body
@@ -29,7 +40,7 @@ export async function POST(request: Request) {
       )
     }
 
-    const mapping = await prisma.mapping.create({
+    const mapping = await (await getPrisma()).mapping.create({
       data: {
         eventPattern,
         category,

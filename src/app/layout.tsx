@@ -1,7 +1,8 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
 import { Sidebar } from "@/components/layout/sidebar";
+import { PreviewNotice } from "@/components/layout/preview-notice";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -13,9 +14,34 @@ const geistMono = Geist_Mono({
   subsets: ["latin"],
 });
 
+const description =
+  "Consensusarb compares prediction-market odds with the probabilities implied by related asset prices. Public preview with simulated data; no trading.";
+
 export const metadata: Metadata = {
-  title: "Consensusarb | Belief Arbitrage Engine",
-  description: "Fuse prediction markets with financial markets to surface mispriced reality",
+  metadataBase: new URL("https://consensusarb.com"),
+  title: {
+    default: "Consensusarb | Belief Arbitrage Engine",
+    template: "%s | Consensusarb",
+  },
+  description,
+  openGraph: {
+    title: "Consensusarb | Belief Arbitrage Engine",
+    description,
+    url: "https://consensusarb.com",
+    siteName: "Consensusarb",
+    type: "website",
+  },
+  twitter: {
+    card: "summary",
+    title: "Consensusarb | Belief Arbitrage Engine",
+    description,
+  },
+  alternates: { canonical: "/" },
+};
+
+export const viewport: Viewport = {
+  width: "device-width",
+  initialScale: 1,
 };
 
 export default function RootLayout({
@@ -29,7 +55,8 @@ export default function RootLayout({
         className={`${geistSans.variable} ${geistMono.variable} antialiased bg-[var(--background)]`}
       >
         <Sidebar />
-        <main className="ml-64">
+        <main className="md:ml-64">
+          <PreviewNotice />
           {children}
         </main>
       </body>

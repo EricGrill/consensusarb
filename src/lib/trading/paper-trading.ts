@@ -1,7 +1,8 @@
 // Paper trading engine
 // Simulates portfolio management and trade execution
 
-import { prisma } from '../db/prisma'
+import { getPrisma } from '../db/prisma'
+import { hasDatabase } from '../runtime/mode'
 import { marketDataClient } from '../mcp/market-data'
 import { predictionMarketsClient } from '../mcp/prediction-markets'
 import type {
@@ -32,8 +33,24 @@ export interface PositionSizeParams {
 }
 
 class PaperTradingEngine {
+  /** Untouched starting paper portfolio, shown when no database is configured. */
+  previewPortfolio(name: string = 'Default'): Portfolio {
+    return {
+      id: 'preview',
+      name,
+      cash: DEFAULT_STARTING_CASH,
+      totalValue: DEFAULT_STARTING_CASH,
+      positions: [],
+      predictionPositions: [],
+      unrealizedPnL: 0,
+      realizedPnL: 0
+    }
+  }
+
   async getOrCreatePortfolio(name: string = 'Default'): Promise<Portfolio> {
-    let portfolio = await prisma.portfolio.findFirst({
+    if (!hasDatabase()) return this.previewPortfolio(name)
+
+    let portfolio = await (await getPrisma()).portfolio.findFirst({
       where: { name },
       include: {
         positions: true,
@@ -42,7 +59,7 @@ class PaperTradingEngine {
     })
 
     if (!portfolio) {
-      portfolio = await prisma.portfolio.create({
+      portfolio = await (await getPrisma()).portfolio.create({
         data: {
           name,
           cash: DEFAULT_STARTING_CASH
@@ -178,7 +195,7 @@ class PaperTradingEngine {
     const { portfolioId, ticker, side, quantity, price, type, signalId } = params
 
     // Validate portfolio has enough cash for buy orders
-    const portfolio = await prisma.portfolio.findUnique({
+    const portfolio = await (await getPrisma()).portfolio.findUnique({
       where: { id: portfolioId }
     })
 
@@ -193,7 +210,7 @@ class PaperTradingEngine {
     }
 
     // Execute the trade
-    const trade = await prisma.trade.create({
+    const trade = await (await getPrisma()).trade.create({
       data: {
         portfolioId,
         ticker,
@@ -207,7 +224,7 @@ class PaperTradingEngine {
 
     // Update cash
     const cashDelta = side === 'buy' ? -cost : cost
-    await prisma.portfolio.update({
+    await (await getPrisma()).portfolio.update({
       where: { id: portfolioId },
       data: { cash: portfolio.cash + cashDelta }
     })
@@ -235,7 +252,7 @@ class PaperTradingEngine {
     price: number,
     type: string
   ): Promise<void> {
-    const existingPosition = await prisma.position.findFirst({
+    const existingPosition = await (await getPrisma()).position.findFirst({
       where: { portfolioId, ticker, type }
     })
 
@@ -246,7 +263,7 @@ class PaperTradingEngine {
         const totalCost = existingPosition.avgEntryPrice * existingPosition.quantity + price * quantity
         const newAvgPrice = totalCost / totalQuantity
 
-        await prisma.position.update({
+        await (await getPrisma()).position.update({
           where: { id: existingPosition.id },
           data: {
             quantity: totalQuantity,
@@ -254,7 +271,7 @@ class PaperTradingEngine {
           }
         })
       } else {
-        await prisma.position.create({
+        await (await getPrisma()).position.create({
           data: {
             portfolioId,
             ticker,
@@ -274,11 +291,11 @@ class PaperTradingEngine {
 
       if (newQuantity <= 0) {
         // Close position
-        await prisma.position.delete({
+        await (await getPrisma()).position.delete({
           where: { id: existingPosition.id }
         })
       } else {
-        await prisma.position.update({
+        await (await getPrisma()).position.update({
           where: { id: existingPosition.id },
           data: { quantity: newQuantity }
         })
@@ -347,7 +364,7 @@ class PaperTradingEngine {
     trades.push(hedgeTrade)
 
     // Record signal history
-    await prisma.signalHistory.create({
+    await (await getPrisma()).signalHistory.create({
       data: {
         eventId: signal.event.externalId,
         eventTitle: signal.event.title,
@@ -363,7 +380,7 @@ class PaperTradingEngine {
   }
 
   async getTradeHistory(portfolioId: string): Promise<Trade[]> {
-    const trades = await prisma.trade.findMany({
+    const trades = await (await getPrisma()).trade.findMany({
       where: { portfolioId },
       orderBy: { executedAt: 'desc' }
     })
