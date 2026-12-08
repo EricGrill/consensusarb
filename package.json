@@ -8,7 +8,7 @@
     "start": "next start",
     "lint": "eslint",
     "typecheck": "prisma generate && tsc --noEmit",
-    "test": "node scripts/smoke-test.mjs"
+    "test": "node scripts/check-cha-7001-draft.mjs && node scripts/check-cha-7004-draft.mjs && node scripts/smoke-test.mjs"
   },
   "dependencies": {
     "@libsql/client": "^0.17.0",
