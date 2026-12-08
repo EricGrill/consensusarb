@@ -121,7 +121,7 @@ The level ladder is the closer match to FedWatch. To compare a Kalshi "above X%"
 Once you match the question, gaps usually shrink. What remains often comes from these:
 
 - **Outcome buckets.** Kalshi splits hikes and cuts into 25 bps and "more than 25 bps." Polymarket's April 2026 event used "50+ bps" decrease and "25+ bps" increase. Polymarket rounds an odd-sized move "up to the nearest 25," so a 12.5 bps cut counts as 25 bps.
-- **Edge cases.** If the meeting is cancelled, Kalshi resolves "Fed maintains rate" to YES. Polymarket resolves to "No change" if "no statement is released by the end date of the next scheduled meeting." Most of the time these rules never come into play, but traders price the chance that they will.
+- **Edge cases.** If the meeting is cancelled, Kalshi resolves "Fed maintains rate" to YES. Polymarket resolves to "No change" if "no statement is released by the end date of the next scheduled meeting." These rules rarely apply, but when one does, it decides which contract pays.
 - **Displayed price vs tradable price.** A midpoint, a last trade and an ask are different numbers. Compare the ask on one venue with the bid on another before you call anything a gap.
 - **Timestamps.** Futures and prediction markets update at different moments. A FedWatch snapshot from the morning and a prediction-market price from the evening are not a comparison.
 - **FedWatch's assumptions.** If the EFFR moves inside the range for reasons unrelated to policy, the derived probabilities move with it.
