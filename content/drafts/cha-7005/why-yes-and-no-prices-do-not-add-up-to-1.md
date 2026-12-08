@@ -73,7 +73,7 @@ That has a useful consequence. Take one hypothetical binary market where the bes
 - **Midpoints sum to exactly 1.00.** On one linked book they always do.
 - **Asks sum to 1.03.** Buying one YES and one NO costs $1.03 and pays $1.00. You lose the spread, 0.03.
 - **Bids sum to 0.97.** Selling a set you already hold brings in $0.97. You lose the spread again.
-- **Last trades sum to 1.04.** They happened two hours apart. YES traded at 0.61 before news moved the market; nobody has bought YES since.
+- **Last trades sum to 1.04.** Each is the last print on its own side, and the two prints are two hours apart. The YES print at 0.61 came before news moved the market, and an old print does not update when the book moves.
 
 The 61¢ + 43¢ = $1.04 from the opening is the last-trade row. It is not a price anyone will give you.
 
