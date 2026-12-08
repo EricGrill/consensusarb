@@ -58,6 +58,16 @@ has(`about **+${Math.round(upRet * 100)}%**`, 'up digital expected return')
 has(`about **−${Math.round(-downRet * 100)}%**`, 'down digital expected return')
 has(`costs ${usd(digital)} for a 30% chance, about **${(digital / (1 - P)).toFixed(3)}**`, 'down kernel')
 has(`costs ${usd(digital)} for a 70% chance, about **${(digital / P).toFixed(3)}**`, 'up kernel')
+// Rescaling: the state prices (not the per-unit-probability prices) normalise to q
+const kUp = Number((digital / P).toFixed(3)), kDown = Number((digital / (1 - P)).toFixed(3))
+const stateSum = digital + digital
+close(digital / stateSum, q, 1e-12, 'state prices rescaled to one give q (up)')
+check(Math.abs(kDown / (kUp + kDown) - q) > 0.1, 'sanity: rescaling the per-unit prices would not give q')
+has(`the state prices (${usd(digital)} each) rescaled to add to one, which gives **${pct(q)}** for each state`, 'rescaling sentence')
+const qUp = P * kUp * R, qDown = (1 - P) * kDown * R
+close(qUp, q, 0.005, 'p × kernel × R (up)'); close(qDown, 1 - q, 0.005, 'p × kernel × R (down)')
+has(`${P.toFixed(2)} × ${kUp.toFixed(3)} × 1.05 ≈ ${qUp.toFixed(2)} for up and ${(1 - P).toFixed(2)} × ${kDown.toFixed(3)} × 1.05 ≈ ${qDown.toFixed(2)} for down`, 'kernel × p × R sentence')
+check(!/those relative prices rescaled/.test(text), 'old rescaling sentence is back')
 
 // ---- Option-chain extraction (hypothetical) ----
 const C98 = 12.4, C102 = 10.5
