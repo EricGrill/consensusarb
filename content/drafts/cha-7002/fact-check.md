@@ -16,13 +16,13 @@ Checked 8 December 2026 against base revision `e4b38bc` (the commit https://cons
 | Kalshi Rules Summary covers value, timeline and verification source, and "rules summaries do not contain the entire text of the full rules" | https://help.kalshi.com/en/articles/13823823-rules-summary (dated 10 Mar 2026) | Verified, quoted |
 | Kalshi market rules name an outcome verification source; "a market remaining open or undetermined is in no way an indication..." | https://help.kalshi.com/en/articles/13823822-market-rules (dated 17 Mar 2026) | Verified, quoted |
 | Kalshi markets close when the outcome occurs or at a listed date and time | https://help.kalshi.com/en/articles/13823825-timeline-and-payout (dated 10 Mar 2026) | Verified |
-| "Up to about four days" of dispute delay | Derived: 2 h challenge + 24-48 h debate + ~48 h vote (Polymarket dispute page) | Consistent with source. The draft calls it an estimate for a hypothetical example. |
+| "About four days in the typical case" of dispute delay, no published maximum | Derived: 24-48 h debate + ~48 h vote after the 2 h challenge period (Polymarket dispute page); UMA vote needs a 65% majority (UMA docs), so a failed vote or re-proposal can run longer | Consistent with source. Stated as a typical estimate, not a ceiling. |
 | 11:59 p.m. ET on 31 Dec is 04:59 UTC on 1 Jan | EST is UTC−5 (no DST in December); recomputed in `scripts/check-cha-7002-draft.mjs` | Verified |
 | A touch contract is never less likely to pay than a terminal one with the same source and window | Logic: every path that ends above the level has touched it | Verified by argument. The draft states the same-source, same-window condition. |
 | Events page has a sample row "Bitcoin reaches $100k in 2026" and shows sample data | Live https://consensusarb.com/events and `/api/markets/predictions` (Polymarket, sample); page notice says "sample values, not live markets" | Verified |
 | Events page shows title, platform, probability and volume, but not rules | `src/app/events/page.tsx` | Verified |
 | Scanner is sample data | Live https://consensusarb.com/scanner notice | Verified |
-| All worked-example prices and payoffs | `node scripts/check-cha-7002-draft.mjs --print` | Recomputed: 16 figures match |
+| All worked-example prices and payoffs | `node scripts/check-cha-7002-draft.mjs --print` | Recomputed: 16 figures and the four full scenario rows match |
 
 ## Not claimed (deliberately)
 

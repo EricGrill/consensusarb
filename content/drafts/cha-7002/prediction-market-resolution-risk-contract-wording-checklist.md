@@ -97,7 +97,7 @@ A dispute rarely costs much in interest. The real costs are that your capital is
 
 Take a **hypothetical** pair that really does look identical: YES on Venue 1 at 0.45 and NO on Venue 2 at 0.52. That is 0.97 per pair, or **$970.00** for 1,000 pairs, with a **$30.00** expected edge if both settle the same way.
 
-- **Delay.** Suppose Venue 2's result is disputed and settlement slips by up to about four days (a 2-hour challenge, a 24- to 48-hour debate period, and a roughly 48-hour vote). At a 5% annual rate, four extra days on $970.00 costs about **$0.53**. That is small. The bigger cost is that the $970.00 can't be used for anything else until both legs pay.
+- **Delay.** Suppose Venue 2's result is disputed and settlement slips by about four days in the typical case (a 24- to 48-hour debate period and a roughly 48-hour vote, on top of the 2-hour challenge period every market has). No maximum is published: a vote that fails to reach the required majority, or a fresh proposal and second dispute, can take longer. At a 5% annual rate, four extra days on $970.00 costs about **$0.53**. That is small. The bigger cost is that the $970.00 can't be used for anything else until both legs pay.
 - **Divergent outcome.** Now suppose Venue 1 resolves NO but Venue 2 resolves Unknown/50-50. Your NO shares on Venue 2 pay $0.50 each, so the pair returns **$500.00** against $970.00 paid: a **−$470.00** result.
 - **The other way round.** If Venue 1 resolves YES and Venue 2 resolves 50-50, you collect $1,000.00 plus $500.00 and end **+$530.00**. Either way, this is no longer the $30.00 trade you planned.
 
@@ -121,7 +121,7 @@ Use this before you compare two contracts, whether across venues (two prediction
 | 10 | Cancellation, postponement or redefinition of the event | | | ☐ |
 | 11 | Fallback or "unknown" outcome and what it pays | | | ☐ |
 | 12 | Who settles: venue, oracle proposal, vote | | | ☐ |
-| 13 | Challenge or dispute period and typical worst-case delay | | | ☐ |
+| 13 | Challenge or dispute period, typical dispute delay, and whether any maximum is published | | | ☐ |
 | 14 | When capital is released after settlement | | | ☐ |
 | 15 | Rules can be clarified or amended after listing? | | | ☐ |
 

@@ -25,11 +25,11 @@ const scenarios = [
   ['Stays below $100k throughout', false, false],
   ['Touches in December and finishes above', true, true],
   ['Touches in December, finishes below', false, true],
-  ['First reaches $100k after 23:59 UTC on Dec 31', true, false],
+  ['First reaches $100k after 23:59 UTC on Dec 31, still above at 04:59 UTC on Jan 1', true, false],
 ]
 const scenarioResults = scenarios.map(([name, a, b]) => {
   const pays = (a ? 1 : 0) + (b ? 0 : 1)
-  return [name, pays, (pays - bundle) * PAIRS]
+  return [name, a, b, pays, (pays - bundle) * PAIRS]
 })
 
 // ---- Dispute example (hypothetical) ----
@@ -59,12 +59,23 @@ const expected = {
   'diverge YES': signed(divergeYes),
   'collect total': `$${N.toLocaleString('en-US')}.00`,
 }
-scenarioResults.forEach(([name, pays, result], i) => {
-  expected[`scenario ${i + 1} pays`] = `$${pays.toFixed(2)} | **${signed(result)}**`
-  check(text.includes(`| ${name}`), `draft is missing scenario row: ${name}`)
+// Each scenario row is rebuilt in full (resolutions, leg payouts, total, result) and
+// must appear exactly once, so a wrong YES/NO cell or a duplicated row fails.
+const yn = (x) => (x ? 'YES' : 'NO')
+scenarioResults.forEach(([name, a, b, pays, result], i) => {
+  const legA = a ? 1 : 0
+  const legB = b ? 0 : 1
+  const row = `| ${name} | ${yn(a)} | ${yn(b)} | ${legA} + ${legB} = $${pays.toFixed(2)} | **${signed(result)}** |`
+  const count = text.split('\n').filter((line) => line.trim() === row).length
+  check(count === 1, `scenario ${i + 1} row must appear exactly once (found ${count}): ${row}`)
+  expected[`scenario ${i + 1} row`] = row
 })
+// The draft's table must not carry extra scenario rows the script doesn't know about
+const tableStart = text.indexOf('| Hypothetical scenario |')
+const tableRows = text.slice(tableStart).split('\n').slice(2).filter((l, i, all) => all.slice(0, i + 1).every((x) => x.startsWith('|')))
+check(tableRows.length === scenarios.length, `scenario table has ${tableRows.length} rows, expected ${scenarios.length}`)
 // The draft's point: a pair that looks like a locked gain loses the stake in one scenario
-check(scenarioResults[2][2] === -stake && apparent > 0, 'side-by-side example no longer loses the whole stake in the fade scenario')
+check(scenarioResults[2][4] === -stake && apparent > 0, 'side-by-side example no longer loses the whole stake in the fade scenario')
 check(divergeNo < 0 && divergeYes > 0 && delayCost < 1, 'dispute example no longer shows small delay cost vs large divergence swing')
 // Timezone claim: 11:59 p.m. EST on Dec 31 is 04:59 UTC on Jan 1
 const et = new Date('2026-12-31T23:59:00-05:00')
