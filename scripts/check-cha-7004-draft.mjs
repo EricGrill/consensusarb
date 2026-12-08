@@ -37,9 +37,9 @@ has(`worth $${(delta * UP).toFixed(2)} if up and $${(delta * DOWN).toFixed(2)} i
 has(`Borrow **${usd(borrow)}** today. You owe $${(borrow * R).toFixed(2)} in a year`, 'loan')
 has(`${delta.toFixed(2)} × $${S0} − ${usd(borrow)} = **${usd(digital)}**`, 'replication cost')
 has(`${q.toFixed(2)} × $1 ÷ 1.05 = ${usd(digital)}`, 'digital via q')
-const offered = 0.6
-has(`offered it at $${offered.toFixed(2)}`, 'mispriced offer')
-has(`keep **$${(offered - digital).toFixed(3)}** with no risk`, 'arbitrage profit')
+const bid = 0.6
+has(`If someone would pay $${bid.toFixed(2)} for it, you could sell it to them`, 'mispriced bid')
+has(`keep **$${(bid - digital).toFixed(3)}** with no risk`, 'arbitrage profit')
 has(`They are ${((P - q) * 100).toFixed(0)} points apart`, 'p − q gap')
 
 // Step 3 table: the same option prices for any belief

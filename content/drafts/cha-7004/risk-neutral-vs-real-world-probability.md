@@ -44,7 +44,7 @@ You can build the same payoff from the index and a loan.
 
 The combined position pays $2.60 − $1.60 = $1.00 if up and $1.60 − $1.60 = $0.00 if down. That is exactly the digital option. Building it costs 0.02 × $100 − $1.524 = **$0.476**.
 
-So the digital must cost $0.476. If someone offered it at $0.60, you could sell theirs, build your own for $0.476, and keep **$0.124** with no risk. Nobody forecast anything to get this price. It follows from the index price, the two possible outcomes and the interest rate.
+So the digital must cost $0.476. If someone would pay $0.60 for it, you could sell it to them, build your own for $0.476, and keep **$0.124** with no risk. Nobody forecast anything to get this price. It follows from the index price, the two possible outcomes and the interest rate.
 
 ### Step 2: read the weights off the prices
 
