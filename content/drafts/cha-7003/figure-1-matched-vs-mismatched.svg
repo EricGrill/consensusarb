@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 340" role="img" aria-labelledby="t1 d1" font-family="system-ui, sans-serif" font-size="12">
+<title id="t1">Payoff per $1 pair at settlement, by Fed outcome (hypothetical prices)</title>
+<desc id="d1">Matched pair pays +0.03 in every outcome. Mismatched pair pays +0.04 if the Fed cuts 25 bps or holds, and loses 0.96 if it cuts 50+ bps or hikes.</desc>
+<rect width="640" height="340" fill="#ffffff"/>
+<text x="64" y="22" fill="#191919" font-size="14" font-weight="600">Payoff per pair at settlement, before fees (hypothetical prices)</text>
+<rect x="64" y="34" width="10" height="10" rx="2" fill="#257de0"/>
+<text x="80" y="43" fill="#191919">Matched: YES + NO of one contract</text>
+<rect x="314" y="34" width="10" height="10" rx="2" fill="#f47230"/>
+<text x="330" y="43" fill="#191919">Mismatched: "cut 25" on A + "no change" on B</text>
+<line x1="64" x2="624" y1="80.52173913043478" y2="80.52173913043478" stroke="#666666" stroke-width="1"/>
+<text x="56" y="84.52173913043478" fill="#666666" text-anchor="end">0.00</text>
+<line x1="64" x2="624" y1="131.82608695652175" y2="131.82608695652175" stroke="#e5e5e5" stroke-width="1"/>
+<text x="56" y="135.82608695652175" fill="#666666" text-anchor="end">-0.25</text>
+<line x1="64" x2="624" y1="183.1304347826087" y2="183.1304347826087" stroke="#e5e5e5" stroke-width="1"/>
+<text x="56" y="187.1304347826087" fill="#666666" text-anchor="end">-0.50</text>
+<line x1="64" x2="624" y1="234.43478260869566" y2="234.43478260869566" stroke="#e5e5e5" stroke-width="1"/>
+<text x="56" y="238.43478260869566" fill="#666666" text-anchor="end">-0.75</text>
+<line x1="64" x2="624" y1="285.7391304347826" y2="285.7391304347826" stroke="#e5e5e5" stroke-width="1"/>
+<text x="56" y="289.7391304347826" fill="#666666" text-anchor="end">-1.00</text>
+<rect x="92" y="74.36521739130434" width="40" height="6.15652173913044" rx="3" fill="#257de0"><title>Cut 50+ bps: +0.03</title></rect>
+<text x="112" y="70.36521739130434" fill="#191919" text-anchor="middle" font-size="11">+0.03</text>
+<rect x="136" y="80.52173913043478" width="40" height="197.00869565217394" rx="3" fill="#f47230"><title>Cut 50+ bps: −0.96</title></rect>
+<text x="156" y="290.5304347826087" fill="#191919" text-anchor="middle" font-size="11">−0.96</text>
+<text x="134" y="326" fill="#191919" text-anchor="middle">Cut 50+ bps</text>
+<rect x="232" y="74.36521739130434" width="40" height="6.15652173913044" rx="3" fill="#257de0"><title>Cut 25 bps: +0.03</title></rect>
+<text x="252" y="70.36521739130434" fill="#191919" text-anchor="middle" font-size="11">+0.03</text>
+<rect x="276" y="72.31304347826087" width="40" height="8.208695652173915" rx="3" fill="#f47230"><title>Cut 25 bps: +0.04</title></rect>
+<text x="296" y="68.31304347826087" fill="#191919" text-anchor="middle" font-size="11">+0.04</text>
+<text x="274" y="326" fill="#191919" text-anchor="middle">Cut 25 bps</text>
+<rect x="372" y="74.36521739130434" width="40" height="6.15652173913044" rx="3" fill="#257de0"><title>No change: +0.03</title></rect>
+<text x="392" y="70.36521739130434" fill="#191919" text-anchor="middle" font-size="11">+0.03</text>
+<rect x="416" y="72.31304347826087" width="40" height="8.208695652173915" rx="3" fill="#f47230"><title>No change: +0.04</title></rect>
+<text x="436" y="68.31304347826087" fill="#191919" text-anchor="middle" font-size="11">+0.04</text>
+<text x="414" y="326" fill="#191919" text-anchor="middle">No change</text>
+<rect x="512" y="74.36521739130434" width="40" height="6.15652173913044" rx="3" fill="#257de0"><title>Hike 25+ bps: +0.03</title></rect>
+<text x="532" y="70.36521739130434" fill="#191919" text-anchor="middle" font-size="11">+0.03</text>
+<rect x="556" y="80.52173913043478" width="40" height="197.00869565217394" rx="3" fill="#f47230"><title>Hike 25+ bps: −0.96</title></rect>
+<text x="576" y="290.5304347826087" fill="#191919" text-anchor="middle" font-size="11">−0.96</text>
+<text x="554" y="326" fill="#191919" text-anchor="middle">Hike 25+ bps</text>
+</svg>
