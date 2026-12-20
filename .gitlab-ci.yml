@@ -9,8 +9,9 @@ workflow:
 
 # Merge requests and branches run `verify` only. A push to protected `master` is a
 # release (docs/rollout.md). Each stage runs only if the one before it passed:
-#   deploy  - Vercel production deploy of this exact commit (Vercel builds it, with
-#             CI_COMMIT_SHA so /version.json names the commit it serves).
+#   deploy  - build this exact commit into an image (CI_COMMIT_SHA is baked in, so
+#             /version.json names it) and release it on Coolify (kamino -> lando,
+#             deploy/coolify/) via coolify-release.
 #   check   - https://consensusarb.com must serve this commit over HTTPS, and www
 #             must redirect to it; otherwise the pipeline fails.
 #   release - records the verified release in Linear ("consensusarb.com production").
@@ -42,30 +43,46 @@ verify:
   before_script:
     - npm config set cache "$CI_PROJECT_DIR/.npm"
 
-vercel-production:
+build-image:
   extends: .release
   stage: deploy
+  image: docker:27-cli
+  # poe's instance runner (chewie-shared) mounts the host docker socket.
+  tags: [shared, docker]
+  variables:
+    IMAGE: $CI_REGISTRY_IMAGE/web
+  script:
+    - apk add --no-cache git >/dev/null
+    # Only release the commit that is still the head of master.
+    - git fetch --quiet origin "$CI_DEFAULT_BRANCH"
+    - test "$(git rev-parse FETCH_HEAD)" = "$CI_COMMIT_SHA" || { echo "$CI_DEFAULT_BRANCH moved past $CI_COMMIT_SHA; not deploying" >&2; exit 1; }
+    - echo "$CI_JOB_TOKEN" | docker login "$CI_REGISTRY" -u "$CI_REGISTRY_USER" --password-stdin
+    # No attestations: GitLab's registry rejects the OCI index buildx makes with them.
+    - >-
+      docker build --platform linux/amd64 --pull --provenance=false --sbom=false
+      --build-arg CI_COMMIT_SHA="$CI_COMMIT_SHA"
+      -f deploy/web.Dockerfile -t "$IMAGE:$CI_COMMIT_SHA" .
+    - docker push "$IMAGE:$CI_COMMIT_SHA" || { sleep 5; docker push "$IMAGE:$CI_COMMIT_SHA"; }
+
+production:
+  extends: .release
+  stage: deploy
+  needs: [build-image]
+  image: alpine:3.21
+  tags: [shared, docker]
   resource_group: consensusarb-production
   environment:
     name: production
     url: https://consensusarb.com
-  timeout: 20 minutes
+  variables:
+    KAMINO_HOST_KEY: "192.168.50.50 ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIFgsvbfTE9TSOKA+k+oBR4PcBFKVZTeI1BIGIqdX7KJB"
   script:
-    - test -n "${VERCEL_TOKEN:-}" || { echo "VERCEL_TOKEN is not set (protected, masked CI/CD variable)" >&2; exit 1; }
-    - test -n "${VERCEL_ORG_ID:-}" -a -n "${VERCEL_PROJECT_ID:-}" || { echo "VERCEL_ORG_ID / VERCEL_PROJECT_ID are not set" >&2; exit 1; }
-    # Only release the commit that is still the head of master.
-    - git fetch --quiet origin "$CI_DEFAULT_BRANCH"
-    - test "$(git rev-parse FETCH_HEAD)" = "$CI_COMMIT_SHA" || { echo "$CI_DEFAULT_BRANCH moved past $CI_COMMIT_SHA; not deploying" >&2; exit 1; }
-    - >-
-      npx --yes vercel@68.0.0 deploy --prod --yes --token "$VERCEL_TOKEN"
-      --build-env CI_COMMIT_SHA="$CI_COMMIT_SHA"
-      --meta source=gitlab --meta gitlabProjectId="$CI_PROJECT_ID" --meta gitlabCommitSha="$CI_COMMIT_SHA"
-      > deployment-url.txt
-    - cat deployment-url.txt
-    - grep -Eq '^https://[a-z0-9-]+[.]vercel[.]app$' deployment-url.txt
-  artifacts:
-    paths: [deployment-url.txt]
-    expire_in: 90 days
+    - if [ -z "${KAMINO_DEPLOY_KEY:-}" ]; then echo "Missing protected KAMINO_DEPLOY_KEY file variable" >&2; exit 1; fi
+    - apk add --no-cache openssh-client >/dev/null
+    - mkdir -p ~/.ssh && printf '%s\n' "$KAMINO_HOST_KEY" > ~/.ssh/known_hosts && chmod 600 "$KAMINO_DEPLOY_KEY"
+    # kamino's key only runs `coolify-release`: relay the image to lando, set
+    # IMAGE_TAG on the Coolify service, redeploy, smoke-test, roll back on failure.
+    - ssh -i "$KAMINO_DEPLOY_KEY" -o BatchMode=yes root@192.168.50.50 "consensusarb $CI_COMMIT_SHA"
 
 verify-production:
   extends: .release
