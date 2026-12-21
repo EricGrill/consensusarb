@@ -3,6 +3,9 @@
 # relays images into it. IMAGE_TAG = full commit sha (the only Coolify env var).
 # No runtime secrets: the public site is a read-only preview (no DATABASE_URL).
 # Coolify escapes "$" in labels itself: never write "$$" in this file.
+# Router priority 10000: Coolify adds its own routers for the service URL (set so the
+# Coolify "Links" menu works) and copies every middleware above onto them. Ours must
+# always win, or the apex/www redirect middleware loops. Keep the priority labels.
 services:
   web:
     image: 127.0.0.1:5005/consensusarb/web:${IMAGE_TAG:?IMAGE_TAG is the commit sha}
@@ -32,16 +35,19 @@ services:
       # Vercel sent this HSTS header; keep it.
       traefik.http.middlewares.carb-hsts.headers.stsSeconds: "63072000"
       traefik.http.routers.carb.rule: Host(`consensusarb.com`)
+      traefik.http.routers.carb.priority: "10000"
       traefik.http.routers.carb.entrypoints: https
       traefik.http.routers.carb.tls.certresolver: letsencrypt
       traefik.http.routers.carb.middlewares: carb-hsts
       traefik.http.routers.carb.service: carb
       traefik.http.routers.carb-www.rule: Host(`www.consensusarb.com`)
+      traefik.http.routers.carb-www.priority: "10000"
       traefik.http.routers.carb-www.entrypoints: https
       traefik.http.routers.carb-www.tls.certresolver: letsencrypt
       traefik.http.routers.carb-www.middlewares: carb-apex
       traefik.http.routers.carb-www.service: carb
       traefik.http.routers.carb-http.rule: Host(`consensusarb.com`) || Host(`www.consensusarb.com`)
+      traefik.http.routers.carb-http.priority: "10000"
       traefik.http.routers.carb-http.entrypoints: http
       traefik.http.routers.carb-http.middlewares: carb-apex
       traefik.http.routers.carb-http.service: carb
