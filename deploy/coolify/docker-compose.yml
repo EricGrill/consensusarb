@@ -9,11 +9,16 @@
 services:
   web:
     image: 127.0.0.1:5005/consensusarb/web:${IMAGE_TAG:?IMAGE_TAG is the commit sha}
+    # Server errors go to GlitchTip (homelab docs/runbooks/glitchtip.md). Do not remove the mount without the variables below.
+    environment:
+      NODE_OPTIONS: "--require=/opt/glitchtip-reporter/error-reporter.cjs"
+      GLITCHTIP_DSN: "https://962db74fdf914c1e9b1df96456006fbd@errors.chainbytes.com/23"
     restart: unless-stopped
     read_only: true
     tmpfs:
       - /tmp
     volumes:
+      - /opt/glitchtip-reporter:/opt/glitchtip-reporter:ro
       # Next.js writes its image/fetch cache here.
       - type: tmpfs
         target: /app/.next/cache
