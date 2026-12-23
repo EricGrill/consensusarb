@@ -1,6 +1,7 @@
 import type { Metadata } from 'next'
 import { Header } from '@/components/layout/header'
 import { Card, CardHeader, CardTitle, CardContent } from '@/components/ui/card'
+import { googleAnalyticsId } from '@/lib/analytics-consent'
 import { writesEnabled } from '@/lib/runtime/mode'
 
 export const metadata: Metadata = {
@@ -14,6 +15,7 @@ const SOURCE_URL = 'https://github.com/EricGrill/consensusarb'
 
 export default function SettingsPage() {
   const writes = writesEnabled()
+  const analyticsId = googleAnalyticsId(process.env.NEXT_PUBLIC_GOOGLE_ANALYTICS_ID)
 
   return (
     <div className="min-h-screen">
@@ -51,8 +53,18 @@ export default function SettingsPage() {
               <dt className="text-[var(--muted)]">Real trading</dt>
               <dd>None. Consensusarb has no brokerage or exchange connection.</dd>
               <dt className="text-[var(--muted)]">Accounts</dt>
-              <dd>None. The site collects no personal data.</dd>
+              <dd>None.</dd>
             </dl>
+            {analyticsId && (
+              <p className="mt-4 text-sm leading-6">
+                Google Analytics uses cookies to count page visits. Page views use public
+                page names and addresses without query strings or referring links.
+                We check your country locally using{' '}
+                <a href="https://db-ip.com/" className="underline" rel="noreferrer">IP geolocation by DB-IP</a>.
+                In the EU, UK or when your location is unknown, analytics stays off until
+                you accept. You can change your choice in Analytics settings at the bottom of any page.
+              </p>
+            )}
           </CardContent>
         </Card>
 

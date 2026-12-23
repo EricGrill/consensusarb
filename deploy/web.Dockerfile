@@ -9,6 +9,7 @@ RUN npm ci --no-audit --no-fund
 COPY . .
 ARG CI_COMMIT_SHA=unknown
 ENV CI_COMMIT_SHA=$CI_COMMIT_SHA
+ARG NEXT_PUBLIC_GOOGLE_ANALYTICS_ID
 RUN npm run build
 
 FROM node:24-alpine
