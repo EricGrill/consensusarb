@@ -60,6 +60,7 @@ build-image:
     # No attestations: GitLab's registry rejects the OCI index buildx makes with them.
     - >-
       docker build --platform linux/amd64 --pull --provenance=false --sbom=false
+      --build-arg NEXT_PUBLIC_GOOGLE_ANALYTICS_ID=G-MDTPYM58N6
       --build-arg CI_COMMIT_SHA="$CI_COMMIT_SHA"
       -f deploy/web.Dockerfile -t "$IMAGE:$CI_COMMIT_SHA" .
     - docker push "$IMAGE:$CI_COMMIT_SHA" || { sleep 5; docker push "$IMAGE:$CI_COMMIT_SHA"; }

@@ -1,6 +1,8 @@
 import type { Metadata, Viewport } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
+import { SiteAnalytics } from "@/components/site-analytics";
+import { googleAnalyticsId } from "@/lib/analytics-consent";
 import { Sidebar } from "@/components/layout/sidebar";
 import { PreviewNotice } from "@/components/layout/preview-notice";
 
@@ -49,6 +51,7 @@ export default function RootLayout({
 }: Readonly<{
   children: React.ReactNode;
 }>) {
+  const analyticsId = googleAnalyticsId(process.env.NEXT_PUBLIC_GOOGLE_ANALYTICS_ID);
   return (
     <html lang="en">
       <body
@@ -58,6 +61,7 @@ export default function RootLayout({
         <main className="md:ml-64">
           <PreviewNotice />
           {children}
+          {analyticsId && <SiteAnalytics id={analyticsId} />}
         </main>
       </body>
     </html>

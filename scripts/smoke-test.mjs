@@ -86,6 +86,22 @@ try {
     check(status === 200, `internal link ${link} -> 200 (got ${status})`)
   }
 
+  for (const [address, required] of [
+    ['8.8.8.8', false], ['2600::1', false], // US
+    ['53.0.0.1', true], ['2a02:2e0::1', true], // Germany
+    ['81.2.69.142', true], // UK
+    ['8.8.8.8, 53.0.0.1', true], // Traefik appends the trusted address last
+    ['unknown', true], ['10.0.0.1', true], [null, true]
+  ]) {
+    const headers = { 'x-vercel-ip-country': 'US' }
+    if (address) headers['x-forwarded-for'] = address
+    const res = await fetch(base + '/api/analytics-consent', { headers })
+    const result = await res.json()
+    check(res.ok && res.headers.get('cache-control') === 'private, no-store' &&
+      JSON.stringify(result) === JSON.stringify({ required }),
+      `private consent decision for ${address} -> ${required}`)
+  }
+
   const signals = JSON.parse((await get('/api/signals')).text)
   check(Array.isArray(signals.signals) && signals.signals.length > 0, 'GET /api/signals returns signals without a database')
 
